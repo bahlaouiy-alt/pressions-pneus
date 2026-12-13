@@ -67,6 +67,7 @@
       <div><label>Diamètre de roue</label><select id="fDiam"></select></div>
       <div><label>Largeur du pneu (mm)</label><input id="fLarg" type="number" min="18" max="130" step="1" list="largeurs"><datalist id="largeurs"></datalist></div>
       <div><label>Largeur interne de jante (mm)</label><input id="fJante" type="number" min="10" max="50" step="1" list="jantes" placeholder="inconnue"><datalist id="jantes"><option value="17"><option value="19"><option value="21"><option value="23"><option value="25"><option value="30"><option value="32"></datalist></div>
+      <div><label>Type de jante</label><select id="fTypeJante"><option value="">Inconnu</option><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option><option value="C">C : à crochets, non tubeless</option></select></div>
       <div><label>Terrain</label><select id="fTerrain"></select></div>
       <div><label>Poids cycliste équipé + vélo (kg)</label><input id="fPoids" type="number" min="30" max="200" step="1"></div>
       <div><label>Montage</label><select id="fMontage"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
@@ -151,6 +152,17 @@ const JANTE_REGLE = {
   gravel: { ref:22, k:0.3,   src:"mesures BicycleRollingResistance : +0,3 mm par mm de jante en gravel ; largeur nominale atteinte vers 22 mm (hypothèse)" },
   vtt:    { ref:20, k:0.275, src:"mesures BicycleRollingResistance : +0,275 mm par mm de jante en VTT ; largeur nominale atteinte vers 20 mm (hypothèse)" }
 };
+/* Combinaisons pneu / jante : recommandations ETRTO 2024, tableau publié par Continental.
+   [jante min, jante max, pneu min, pneu max] en mm (largeur interne de jante, largeur nominale de pneu). */
+const URL_ETRTO = "https://www.continental-tires.com/tire-knowledge/tire-rim-combinations-etrto-standards/";
+const ETRTO_2024 = [[13,14,18,27],[15,15,18,28],[16,16,20,34],[17,17,20,57],[18,20,22,57],[21,22,25,65],[23,23,28,65],
+  [24,24,29,65],[25,25,29,71],[26,27,35,71],[28,30,47,71],[31,35,58,83],[36,40,66,83]];
+function limitesEtrto(jante) {
+  const j = Math.round(jante);
+  return ETRTO_2024.find(([a, b]) => j >= a && j <= b) || null;
+}
+const PMAX_TSS = 5; // bar : limite ETRTO pour les jantes hookless (TSS)
+
 const regleJante = type => JANTE_REGLE[type] || JANTE_REGLE.gravel; // ville, trekking, VAE : règle gravel (hypothèse)
 function largeurReelle(c) {
   if (!c.jante) return c.larg;
@@ -281,7 +293,7 @@ function score(e, c) {
 }
 
 function config() {
-  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), jante:val("fJante") === "" ? null : +val("fJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage") };
+  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), jante:val("fJante") === "" ? null : +val("fJante"), typeJante:val("fTypeJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage") };
 }
 
 function rechercher(sansHistorique) {
@@ -292,9 +304,14 @@ function rechercher(sansHistorique) {
   const zone = document.getElementById("resultat"); zone.classList.remove("cache");
   if (!candidats.length) { zone.innerHTML = `<p>Aucune pression dans la base pour le type « ${TYPES[c.type]} ». Ajoute-en une dans l'onglet <b>Base de pressions</b>.</p>`; return; }
   const m = candidats[0];
+  const tss = c.typeJante === "TSS";
+  const plafonne = tss && Math.max(m.e.avant ?? 0, m.e.arriere) > PMAX_TSS;
+  const affiche = plafonne ? { ...m.e, avant: m.e.avant == null ? null : Math.min(m.e.avant, PMAX_TSS), arriere: Math.min(m.e.arriere, PMAX_TSS) } : m.e;
   zone.innerHTML = `
     <h3 style="margin-top:0">Pression conseillée ${m.ecarts.length ? "(valeur la plus proche)" : "(correspondance exacte)"}</h3>
-    ${blocPression(m.e)}
+    ${blocPression(affiche)}
+    ${plafonne ? `<p class="ecarts"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
+      Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
     ${blocJante(c)}
     ${m.ecarts.length ? `<p class="ecarts">⚠️ Cette valeur diffère de ta configuration : ${m.ecarts.join(", ")}.</p>` : ""}
     <p>${badge(m.e)} ${esc(m.e.sourceDetail || "")} ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
@@ -302,16 +319,33 @@ function rechercher(sansHistorique) {
     ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="mut">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
     ${candidats.length > 1 ? `<h4>Autres valeurs proches</h4><table class="alt"><tr><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
       ${candidats.slice(1, 5).map(x => `<tr><td>${fmt(x.e.avant)}</td><td>${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td>${x.e.larg ?? "—"}</td><td>${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td>${x.e.poids ?? "—"}</td><td>${badge(x.e)} ${esc(x.e.sourceDetail || "")}</td></tr>`).join("")}</table>` : ""}
-    <p class="note">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (souvent 5 bar / 72,5 psi en jante hookless).</p>`;
-  if (!sansHistorique) ajouterHistorique(c, m.e);
+    <p class="note">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
+  if (!sansHistorique) ajouterHistorique(c, affiche);
+}
+
+function blocTypeJante(c) {
+  if (c.typeJante === "TSS") return `<p class="mut">Jante TSS (hookless) : pression maximale 5 bar (72,5 psi) selon l'ETRTO, même si le pneu indique plus. Pneus tubeless ready (TLR / TLE) obligatoires, y compris avec une chambre à air.${c.montage === "chambre" ? " <b>Tu as choisi « chambre à air » : vérifie que ton pneu est bien TLR / TLE.</b>" : ""}</p>`;
+  if (c.typeJante === "TC") return `<p class="mut">Jante TC (tubeless à crochets) : pas de plafond ETRTO à 5 bar ; respecte la pression maximale indiquée sur le pneu et sur la jante.</p>`;
+  if (c.typeJante === "C") return `<p class="mut">Jante C (à crochets, non tubeless) : à utiliser avec chambre à air ; respecte la pression maximale du pneu et de la jante.${c.montage === "tubeless" ? " <b>Une jante C n'est pas prévue pour le tubeless.</b>" : ""}</p>`;
+  return "";
+}
+
+function blocCompat(c) {
+  if (!c.jante) return "";
+  const l = limitesEtrto(c.jante);
+  if (!l) return `<p class="mut">Jante de ${c.jante} mm : hors du tableau ETRTO intégré à l'appli, vérifie la compatibilité auprès du fabricant.</p>`;
+  const [, , mn, mx] = l, ok = c.larg >= mn && c.larg <= mx;
+  return `<p class="${ok ? "mut" : "ecarts"}">${ok ? "✅" : "⚠️"} Compatibilité ETRTO 2024 : sur une jante de ${c.jante} mm, pneus de <b>${mn} à ${mx} mm</b>.
+    ${ok ? `Ton pneu de ${c.larg} mm est dans la plage.` : `<b>Ton pneu de ${c.larg} mm est hors de la plage.</b> Vérifie ce qu'autorise le fabricant de ta jante, dont l'avis prime.`}
+    <a href="${URL_ETRTO}" target="_blank" rel="noopener">Tableau ETRTO (Continental)</a></p>`;
 }
 
 function blocJante(c) {
-  if (!c.jante) return `<p class="mut">Largeur de jante inconnue : la largeur nominale du pneu est utilisée telle quelle.</p>`;
+  if (!c.jante) return blocTypeJante(c) + `<p class="mut">Largeur de jante inconnue : la largeur nominale du pneu est utilisée telle quelle.</p>`;
   const r = largeurReelle(c);
   return `<p class="mut">📏 Largeur réelle estimée du pneu monté : <b>${String(r).replace(".", ",")} mm</b> (pneu ${c.larg} mm sur jante ${c.jante} mm ; ${regleJante(c.type).src}).
     Les valeurs SILCA sont comparées à cette largeur réelle, les tableaux des marques à la largeur nominale.</p>
-    ${c.jante >= 25 ? `<p class="mut">Jante large : vérifie auprès du fabricant de la jante la largeur minimale de pneu autorisée et la pression maximale (souvent 5 bar en hookless).</p>` : ""}`;
+    ${blocCompat(c)}${blocTypeJante(c)}`;
 }
 
 function blocPression(e) {
@@ -336,7 +370,7 @@ function afficherHistorique() {
   document.getElementById("historique").innerHTML = h.length ? h.map((x, i) => {
     const c = x.config, d = new Date(x.date);
     const p = x.plage ? `${fmtN(x.avant)}–${fmtN(x.arriere)} bar` : `AV ${fmtN(x.avant)} / AR ${fmtN(x.arriere)} bar`;
-    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}</a>
+    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante}${c.typeJante ? " " + c.typeJante : ""})` : c.typeJante ? ` (jante ${c.typeJante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}</a>
       → <b>${p}</b> <span class="mut">(${x.source}, ${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</span></li>`;
   }).join("") : `<li class="mut" style="list-style:none">Aucune recherche pour l'instant.</li>`;
 }
@@ -422,7 +456,7 @@ function remplirLargeurs() {
   document.getElementById("largeurs").innerHTML = (LARGEURS[val("fType")] || []).map(l => `<option value="${l}">`).join("");
 }
 function appliquerConfig(c) {
-  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fJante", c.jante ?? ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
+  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fJante", c.jante ?? ""); set("fTypeJante", c.typeJante || ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
 }
 function onglet(nom) {
   document.getElementById("vueCalc").classList.toggle("cache", nom !== "calc");
