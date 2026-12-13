@@ -66,6 +66,7 @@
       <div><label>Type de vélo</label><select id="fType"></select></div>
       <div><label>Diamètre de roue</label><select id="fDiam"></select></div>
       <div><label>Largeur du pneu (mm)</label><input id="fLarg" type="number" min="18" max="130" step="1" list="largeurs"><datalist id="largeurs"></datalist></div>
+      <div><label>Largeur interne de jante (mm)</label><input id="fJante" type="number" min="10" max="50" step="1" list="jantes" placeholder="inconnue"><datalist id="jantes"><option value="17"><option value="19"><option value="21"><option value="23"><option value="25"><option value="30"><option value="32"></datalist></div>
       <div><label>Terrain</label><select id="fTerrain"></select></div>
       <div><label>Poids cycliste équipé + vélo (kg)</label><input id="fPoids" type="number" min="30" max="200" step="1"></div>
       <div><label>Montage</label><select id="fMontage"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
@@ -89,7 +90,8 @@
     <div class="grille">
       <div><label>Type de vélo</label><select id="eType"></select></div>
       <div><label>Diamètre</label><select id="eDiam"></select></div>
-      <div><label>Largeur (mm, vide = toutes)</label><input id="eLarg" type="number"></div>
+      <div><label>Largeur (mm, vide = toutes ; SILCA = largeur mesurée)</label><input id="eLarg" type="number"></div>
+      <div><label>Jante interne (mm, vide = non précisé)</label><input id="eJante" type="number"></div>
       <div><label>Terrain</label><select id="eTerrain"></select></div>
       <div><label>Poids système (kg, vide = inconnu)</label><input id="ePoids" type="number"></div>
       <div><label>Montage</label><select id="eMontage"><option value="">Non précisé</option><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
@@ -141,6 +143,20 @@ const LARGEURS = { route:[25,28,30,32,34,35,38,40], gravel:[35,38,40,45,50], vtt
 const DEFAUTS_TYPE = { route:{diam:"622",larg:28,terrain:"route_lisse"}, gravel:{diam:"622",larg:40,terrain:"mixte"}, vtt:{diam:"622",larg:61,terrain:"sentier"},
   ville:{diam:"622",larg:40,terrain:"route_lisse"}, trekking:{diam:"622",larg:40,terrain:"mixte"}, vae:{diam:"622",larg:47,terrain:"route_lisse"} };
 const PSI = 14.5038;
+
+/* Effet de la largeur interne de jante sur la largeur réelle du pneu monté.
+   largeur réelle ≈ largeur nominale + k × (jante − jante de référence) */
+const JANTE_REGLE = {
+  route:  { ref:19, k:0.4,   src:"règle Continental : +0,4 mm par mm de jante, jante de mesure 19 mm pour un pneu de 28 mm" },
+  gravel: { ref:22, k:0.3,   src:"mesures BicycleRollingResistance : +0,3 mm par mm de jante en gravel ; largeur nominale atteinte vers 22 mm (hypothèse)" },
+  vtt:    { ref:20, k:0.275, src:"mesures BicycleRollingResistance : +0,275 mm par mm de jante en VTT ; largeur nominale atteinte vers 20 mm (hypothèse)" }
+};
+const regleJante = type => JANTE_REGLE[type] || JANTE_REGLE.gravel; // ville, trekking, VAE : règle gravel (hypothèse)
+function largeurReelle(c) {
+  if (!c.jante) return c.larg;
+  const r = regleJante(c.type);
+  return Math.round((c.larg + r.k * (c.jante - r.ref)) * 10) / 10;
+}
 
 /* ============================================================
    BASE INITIALE (chaque entrée a sa source)
@@ -250,7 +266,12 @@ function score(e, c) {
   let s = 0; const ecarts = [];
   if (e.diam == null) s += 0.5; else if (e.diam !== c.diam) { s += 4; ecarts.push(`diamètre ${DIAMETRES[e.diam]}`); }
   if (e.larg == null) { s += 2; ecarts.push("largeur non précisée"); }
-  else if (e.larg !== c.larg) { const pas = c.type === "route" ? 2 : 5; s += Math.abs(e.larg - c.larg) / pas; ecarts.push(`largeur ${e.larg} mm`); }
+  else {
+    // SILCA travaille avec la largeur mesurée du pneu monté ; les tableaux des marques avec la largeur nominale.
+    const reelle = e.source === "silca", cible = reelle ? largeurReelle(c) : c.larg, pas = c.type === "route" ? 2 : 5;
+    if (Math.abs(e.larg - cible) > 0.5) { s += Math.abs(e.larg - cible) / pas; ecarts.push(`largeur ${reelle ? "réelle " : ""}${e.larg} mm`); }
+  }
+  if (e.jante != null && c.jante && e.jante !== c.jante) { s += Math.abs(e.jante - c.jante) / 4; ecarts.push(`jante ${e.jante} mm`); }
   if (e.terrain == null) { s += 1; }
   else if (e.terrain !== c.terrain) { s += 3; ecarts.push(`terrain « ${TERRAINS[e.terrain]} »`); }
   if (e.poids == null) { s += 2; ecarts.push("poids non précisé"); }
@@ -260,7 +281,7 @@ function score(e, c) {
 }
 
 function config() {
-  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage") };
+  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), jante:val("fJante") === "" ? null : +val("fJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage") };
 }
 
 function rechercher(sansHistorique) {
@@ -274,6 +295,7 @@ function rechercher(sansHistorique) {
   zone.innerHTML = `
     <h3 style="margin-top:0">Pression conseillée ${m.ecarts.length ? "(valeur la plus proche)" : "(correspondance exacte)"}</h3>
     ${blocPression(m.e)}
+    ${blocJante(c)}
     ${m.ecarts.length ? `<p class="ecarts">⚠️ Cette valeur diffère de ta configuration : ${m.ecarts.join(", ")}.</p>` : ""}
     <p>${badge(m.e)} ${esc(m.e.sourceDetail || "")} ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
     ${m.e.note ? `<p class="mut">${esc(m.e.note)}</p>` : ""}
@@ -282,6 +304,14 @@ function rechercher(sansHistorique) {
       ${candidats.slice(1, 5).map(x => `<tr><td>${fmt(x.e.avant)}</td><td>${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td>${x.e.larg ?? "—"}</td><td>${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td>${x.e.poids ?? "—"}</td><td>${badge(x.e)} ${esc(x.e.sourceDetail || "")}</td></tr>`).join("")}</table>` : ""}
     <p class="note">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (souvent 5 bar / 72,5 psi en jante hookless).</p>`;
   if (!sansHistorique) ajouterHistorique(c, m.e);
+}
+
+function blocJante(c) {
+  if (!c.jante) return `<p class="mut">Largeur de jante inconnue : la largeur nominale du pneu est utilisée telle quelle.</p>`;
+  const r = largeurReelle(c);
+  return `<p class="mut">📏 Largeur réelle estimée du pneu monté : <b>${String(r).replace(".", ",")} mm</b> (pneu ${c.larg} mm sur jante ${c.jante} mm ; ${regleJante(c.type).src}).
+    Les valeurs SILCA sont comparées à cette largeur réelle, les tableaux des marques à la largeur nominale.</p>
+    ${c.jante >= 25 ? `<p class="mut">Jante large : vérifie auprès du fabricant de la jante la largeur minimale de pneu autorisée et la pression maximale (souvent 5 bar en hookless).</p>` : ""}`;
 }
 
 function blocPression(e) {
@@ -306,7 +336,7 @@ function afficherHistorique() {
   document.getElementById("historique").innerHTML = h.length ? h.map((x, i) => {
     const c = x.config, d = new Date(x.date);
     const p = x.plage ? `${fmtN(x.avant)}–${fmtN(x.arriere)} bar` : `AV ${fmtN(x.avant)} / AR ${fmtN(x.arriere)} bar`;
-    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}</a>
+    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}</a>
       → <b>${p}</b> <span class="mut">(${x.source}, ${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</span></li>`;
   }).join("") : `<li class="mut" style="list-style:none">Aucune recherche pour l'instant.</li>`;
 }
@@ -321,14 +351,14 @@ function afficherBase() {
   const liste = BASE.filter(e => !f || e.type === f);
   document.getElementById("nbEntrees").textContent = BASE.length;
   document.getElementById("tableBase").innerHTML = `<tr><th>Type</th><th>Diam.</th><th>Larg.</th><th>Terrain</th><th>Poids</th><th>Montage</th><th>Avant</th><th>Arrière</th><th>Source</th><th></th></tr>` +
-    liste.map(e => `<tr><td>${TYPES[e.type]}</td><td>${e.diam ?? "—"}</td><td>${e.larg ?? "—"}</td><td>${e.terrain ? TERRAINS[e.terrain] : "—"}</td><td>${e.poids ?? "—"}</td><td>${e.montage ?? "—"}</td>
+    liste.map(e => `<tr><td>${TYPES[e.type]}</td><td>${e.diam ?? "—"}</td><td>${e.larg ?? "—"}${e.jante ? `<br><span class="note">jante ${e.jante}</span>` : ""}</td><td>${e.terrain ? TERRAINS[e.terrain] : "—"}</td><td>${e.poids ?? "—"}</td><td>${e.montage ?? "—"}</td>
       <td>${fmt(e.avant)}</td><td>${fmt(e.arriere)}${e.plage ? "<br><span class='note'>plage</span>" : ""}</td>
       <td>${badge(e)}<br><span class="note">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.sourceDetail || "lien")}</a>` : esc(e.sourceDetail || "")}</span></td>
       <td class="ligne"><button class="sec" onclick="editer('${e.id}')">Modifier</button><button class="dang" onclick="supprimer('${e.id}')">Suppr.</button></td></tr>`).join("");
 }
 function editer(id) {
   const e = BASE.find(x => x.id === id); if (!e) return;
-  set("eId", e.id); set("eType", e.type); set("eDiam", e.diam ?? ""); set("eLarg", e.larg ?? ""); set("eTerrain", e.terrain ?? "");
+  set("eId", e.id); set("eType", e.type); set("eDiam", e.diam ?? ""); set("eLarg", e.larg ?? ""); set("eJante", e.jante ?? ""); set("eTerrain", e.terrain ?? "");
   set("ePoids", e.poids ?? ""); set("eMontage", e.montage ?? ""); set("eUnite", "bar"); set("eAvant", e.avant); set("eArriere", e.arriere);
   set("ePlage", e.plage ? "1" : "0"); set("eSource", e.source); set("eSourceDetail", e.sourceDetail || ""); set("eUrl", e.url || ""); set("eNote", e.note || "");
   document.getElementById("titreForm").textContent = "Modifier une pression"; window.scrollTo({ top:0, behavior:"smooth" });
@@ -339,7 +369,7 @@ function enregistrerEntree() {
   if (isNaN(ar)) { alert("Indique au moins la pression arrière (ou le max si plage)."); return; }
   if (!val("eSourceDetail").trim()) { alert("Indique le détail de la source (ex. Schwalbe, SILCA, mon essai)."); return; }
   const num = id => val(id) === "" ? null : +val(id);
-  const e = { id: val("eId") || "u-" + Date.now(), type:val("eType"), diam:val("eDiam") || null, larg:num("eLarg"), terrain:val("eTerrain") || null,
+  const e = { id: val("eId") || "u-" + Date.now(), type:val("eType"), diam:val("eDiam") || null, larg:num("eLarg"), jante:num("eJante"), terrain:val("eTerrain") || null,
     poids:num("ePoids"), montage:val("eMontage") || null, avant:isNaN(av) ? null : conv(av), arriere:conv(ar), plage:val("ePlage") === "1",
     source:val("eSource"), sourceDetail:val("eSourceDetail").trim(), url:val("eUrl").trim(), note:val("eNote").trim() };
   const i = BASE.findIndex(x => x.id === e.id);
@@ -352,7 +382,7 @@ function supprimer(id) {
   const sup = lire(K.supprimes, []); sup.push(id); ecrire(K.supprimes, sup); afficherBase();
 }
 function viderForm() {
-  ["eId","eLarg","ePoids","eAvant","eArriere","eSourceDetail","eUrl","eNote"].forEach(id => set(id, ""));
+  ["eId","eLarg","eJante","ePoids","eAvant","eArriere","eSourceDetail","eUrl","eNote"].forEach(id => set(id, ""));
   set("eDiam", "622"); set("eTerrain", ""); set("eMontage", ""); set("ePlage", "0"); set("eUnite", "bar"); set("eSource", "marque");
   document.getElementById("titreForm").textContent = "Ajouter une pression";
 }
@@ -392,7 +422,7 @@ function remplirLargeurs() {
   document.getElementById("largeurs").innerHTML = (LARGEURS[val("fType")] || []).map(l => `<option value="${l}">`).join("");
 }
 function appliquerConfig(c) {
-  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
+  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fJante", c.jante ?? ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
 }
 function onglet(nom) {
   document.getElementById("vueCalc").classList.toggle("cache", nom !== "calc");
