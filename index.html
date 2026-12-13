@@ -71,6 +71,9 @@
       <div><label>Terrain</label><select id="fTerrain"></select></div>
       <div><label>Poids cycliste équipé + vélo (kg)</label><input id="fPoids" type="number" min="30" max="200" step="1"></div>
       <div><label>Montage</label><select id="fMontage"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
+      <div><label>Type de pneu (carcasse SILCA)</label><select id="fCarcasse"></select></div>
+      <div><label>Vitesse moyenne (SILCA)</label><select id="fVitesse"></select></div>
+      <div><label>Répartition du poids avant / arrière</label><select id="fRepart"></select></div>
     </div>
     <p style="margin-top:14px"><button class="prim" onclick="rechercher()">Afficher les pressions</button></p>
   </div>
@@ -162,6 +165,48 @@ function limitesEtrto(jante) {
   return ETRTO_2024.find(([a, b]) => j >= a && j <= b) || null;
 }
 const PMAX_TSS = 5; // bar : limite ETRTO pour les jantes hookless (TSS)
+
+/* Réglages SILCA : coefficients multiplicateurs lus dans le calculateur SILCA
+   (silca.cc/pages/pro-tire-pressure-calculator, relevé du 13/12/2026).
+   pression = pression de base (poids, surface, largeur, diamètre) × vitesse × répartition × carcasse. */
+const URL_SILCA = "https://silca.cc/en-eu/pages/pro-tire-pressure-calculator";
+const CARCASSES = {
+  "high-perf-tubeless-latex":          { nom:"Haute performance (tubeless ou chambre latex)", k:() => 1 },
+  "silca-race-casing":                 { nom:"Course SILCA (Race Casing)", k:l => l <= 32 ? 1.05 : l <= 40 ? 1.06 : l <= 48 ? 1.07 : 1.08 },
+  "mid-range-tubeless-latex":          { nom:"Milieu de gamme (tubeless ou chambre latex)", k:() => 0.97 },
+  "mid-range-butyl":                   { nom:"Milieu de gamme, chambre butyle", k:() => 0.94 },
+  "puncture-resistant-tubeless-latex": { nom:"Renforcé anti-crevaison (tubeless ou chambre latex)", k:() => 0.91 }
+};
+const VITESSES = { "14":"Loisir (Recreational)", "15.5":"Single track rapide (Fast Single Track)", "17.5":"Sortie de groupe modérée (Moderate Group Ride)",
+  "19.5":"Sortie de groupe rapide (Fast Group Ride)", "21.5":"Course Cat. 1 / 2 / 3", "24":"Pro Tour" };
+const coefVitesse = v => 0.97 + 0.06 * (v - 10) / 23; // linéaire : 0,97 à 10 mph, 1,03 à 33 mph
+const REPARTITIONS = {
+  "road":        { nom:"48/52 (route)", av:0.985, ar:1.01 },
+  "gravel":      { nom:"47/53 (gravel)", av:0.975, ar:1.02 },
+  "mountain":    { nom:"46,5/53,5 (VTT)", av:0.97, ar:1.03 },
+  "tr-tt-track": { nom:"50/50 (triathlon, CLM, piste)", av:1, ar:1 }
+};
+const REPART_DEFAUT = { route:"road", gravel:"gravel", vtt:"mountain", ville:"road", trekking:"road", vae:"road" };
+
+// Réglages SILCA d'une entrée : champs explicites, sinon lus dans la note des relevés SILCA.
+function paramsSilca(e) {
+  if (e.source !== "silca") return null;
+  if (e.carcasse && e.vitesse && e.repartition) return { carcasse:e.carcasse, vitesse:String(e.vitesse), repartition:e.repartition };
+  const n = e.note || "";
+  const carcasse = /chambre butyle/.test(n) && /Mid Range/.test(n) ? "mid-range-butyl" : /Mid Range, tubeless ou chambre latex/.test(n) ? "mid-range-tubeless-latex" : null;
+  const v = Object.entries({ "Recreational":"14", "Fast Single Track":"15.5", "Moderate Group Ride":"17.5", "Fast Group Ride":"19.5" }).find(([k]) => n.includes("« " + k + " »"));
+  const r = /Répartition 48\/52/.test(n) ? "road" : /Répartition 47\/53/.test(n) ? "gravel" : null;
+  return carcasse && v && r ? { carcasse, vitesse:v[1], repartition:r } : null;
+}
+// Ajuste une valeur SILCA relevée aux réglages choisis (même modèle multiplicatif que le calculateur SILCA).
+function ajusterSilca(e, c) {
+  const p = paramsSilca(e);
+  if (!p || !c.carcasse || !c.vitesse || !c.repartition || e.larg == null) return null;
+  if (p.carcasse === c.carcasse && p.vitesse === c.vitesse && p.repartition === c.repartition) return null;
+  const k = (q, cote) => CARCASSES[q.carcasse].k(e.larg) * coefVitesse(+q.vitesse) * REPARTITIONS[q.repartition][cote];
+  const r2 = x => x == null ? null : Math.round(x * 100) / 100;
+  return { e:{ ...e, avant:r2(e.avant * k(c, "av") / k(p, "av")), arriere:r2(e.arriere * k(c, "ar") / k(p, "ar")) }, base:e, p };
+}
 
 const regleJante = type => JANTE_REGLE[type] || JANTE_REGLE.gravel; // ville, trekking, VAE : règle gravel (hypothèse)
 function largeurReelle(c) {
@@ -288,19 +333,20 @@ function score(e, c) {
   else if (e.terrain !== c.terrain) { s += 3; ecarts.push(`terrain « ${TERRAINS[e.terrain]} »`); }
   if (e.poids == null) { s += 2; ecarts.push("poids non précisé"); }
   else if (Math.abs(e.poids - c.poids) > 2) { s += Math.abs(e.poids - c.poids) / 5; ecarts.push(`poids ${e.poids} kg`); }
-  if (e.montage && e.montage !== c.montage) { s += 1.5; ecarts.push(e.montage === "tubeless" ? "valeur pour tubeless" : "valeur pour chambre à air"); }
+  if (e.montage && e.montage !== c.montage && !paramsSilca(e)) { s += 1.5; ecarts.push(e.montage === "tubeless" ? "valeur pour tubeless" : "valeur pour chambre à air"); }
   return { s, ecarts };
 }
 
 function config() {
-  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), jante:val("fJante") === "" ? null : +val("fJante"), typeJante:val("fTypeJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage") };
+  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), jante:val("fJante") === "" ? null : +val("fJante"), typeJante:val("fTypeJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage"), carcasse:val("fCarcasse"), vitesse:val("fVitesse"), repartition:val("fRepart") };
 }
 
 function rechercher(sansHistorique) {
   const c = config();
   if (!c.larg || !c.poids) { alert("Indique la largeur du pneu et le poids."); return; }
   ecrire(K.derniere, c);
-  const candidats = BASE.filter(e => e.type === c.type).map(e => ({ e, ...score(e, c) })).sort((a, b) => a.s - b.s);
+  const candidats = BASE.filter(e => e.type === c.type).map(e => ({ e, ...score(e, c) })).sort((a, b) => a.s - b.s)
+    .map(x => { const a = ajusterSilca(x.e, c); return a ? { ...x, e:a.e, adj:a } : x; });
   const zone = document.getElementById("resultat"); zone.classList.remove("cache");
   if (!candidats.length) { zone.innerHTML = `<p>Aucune pression dans la base pour le type « ${TYPES[c.type]} ». Ajoute-en une dans l'onglet <b>Base de pressions</b>.</p>`; return; }
   const m = candidats[0];
@@ -312,13 +358,19 @@ function rechercher(sansHistorique) {
     ${blocPression(affiche)}
     ${plafonne ? `<p class="ecarts"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
       Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
+    ${m.adj ? `<p class="mut">🔧 Valeur SILCA ajustée à tes réglages (${esc(CARCASSES[c.carcasse].nom)}, ${esc(VITESSES[c.vitesse])}, répartition ${REPARTITIONS[c.repartition].nom})
+      à partir du relevé SILCA (${esc(CARCASSES[m.adj.p.carcasse].nom)}, ${esc(VITESSES[m.adj.p.vitesse])}, ${REPARTITIONS[m.adj.p.repartition].nom} : ${fmtN(m.adj.base.avant)} / ${fmtN(m.adj.base.arriere)} bar),
+      avec les coefficients du <a href="${URL_SILCA}" target="_blank" rel="noopener">calculateur SILCA</a>.</p>` : ""}
+    ${m.e.source === "silca" && !m.adj && !paramsSilca(m.e) ? `<p class="mut">Cette valeur SILCA n'a pas de réglages connus (carcasse, vitesse, répartition) : elle n'est pas ajustée.</p>` : ""}
+    ${m.e.source !== "silca" ? `<p class="mut">La carcasse, la vitesse et la répartition ne s'appliquent qu'aux valeurs SILCA ; cette valeur vient d'une autre source.</p>` : ""}
+    ${c.montage === "chambre" && c.carcasse !== "mid-range-butyl" && m.e.source === "silca" ? `<p class="mut">SILCA traite une chambre latex comme du tubeless. Avec une chambre butyle, SILCA ne propose que « Milieu de gamme, chambre butyle ».</p>` : ""}
     ${blocJante(c)}
     ${m.ecarts.length ? `<p class="ecarts">⚠️ Cette valeur diffère de ta configuration : ${m.ecarts.join(", ")}.</p>` : ""}
     <p>${badge(m.e)} ${esc(m.e.sourceDetail || "")} ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
     ${m.e.note ? `<p class="mut">${esc(m.e.note)}</p>` : ""}
     ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="mut">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
     ${candidats.length > 1 ? `<h4>Autres valeurs proches</h4><table class="alt"><tr><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
-      ${candidats.slice(1, 5).map(x => `<tr><td>${fmt(x.e.avant)}</td><td>${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td>${x.e.larg ?? "—"}</td><td>${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td>${x.e.poids ?? "—"}</td><td>${badge(x.e)} ${esc(x.e.sourceDetail || "")}</td></tr>`).join("")}</table>` : ""}
+      ${candidats.slice(1, 5).map(x => `<tr><td>${fmt(x.e.avant)}</td><td>${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td>${x.e.larg ?? "—"}</td><td>${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td>${x.e.poids ?? "—"}</td><td>${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table>` : ""}
     <p class="note">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
   if (!sansHistorique) ajouterHistorique(c, affiche);
 }
@@ -370,7 +422,7 @@ function afficherHistorique() {
   document.getElementById("historique").innerHTML = h.length ? h.map((x, i) => {
     const c = x.config, d = new Date(x.date);
     const p = x.plage ? `${fmtN(x.avant)}–${fmtN(x.arriere)} bar` : `AV ${fmtN(x.avant)} / AR ${fmtN(x.arriere)} bar`;
-    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante}${c.typeJante ? " " + c.typeJante : ""})` : c.typeJante ? ` (jante ${c.typeJante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}</a>
+    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante}${c.typeJante ? " " + c.typeJante : ""})` : c.typeJante ? ` (jante ${c.typeJante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}${c.carcasse ? `, ${CARCASSES[c.carcasse].nom.split(" (")[0].toLowerCase()}, ${VITESSES[c.vitesse].split(" (")[0].toLowerCase()}, ${REPARTITIONS[c.repartition].nom.split(" ")[0]}` : ""}</a>
       → <b>${p}</b> <span class="mut">(${x.source}, ${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</span></li>`;
   }).join("") : `<li class="mut" style="list-style:none">Aucune recherche pour l'instant.</li>`;
 }
@@ -457,6 +509,7 @@ function remplirLargeurs() {
 }
 function appliquerConfig(c) {
   set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fJante", c.jante ?? ""); set("fTypeJante", c.typeJante || ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
+  set("fCarcasse", c.carcasse || "high-perf-tubeless-latex"); set("fVitesse", c.vitesse || "17.5"); set("fRepart", c.repartition || REPART_DEFAUT[c.type] || "road");
 }
 function onglet(nom) {
   document.getElementById("vueCalc").classList.toggle("cache", nom !== "calc");
@@ -473,8 +526,11 @@ document.getElementById("eType").innerHTML = options(TYPES);
 document.getElementById("eDiam").innerHTML = options(DIAMETRES, "Tous");
 document.getElementById("eTerrain").innerHTML = options(TERRAINS, "Tous / non précisé");
 document.getElementById("filtreType").innerHTML = options(TYPES, "Tous les types");
+document.getElementById("fCarcasse").innerHTML = Object.entries(CARCASSES).map(([k, v]) => `<option value="${k}">${v.nom}</option>`).join("");
+document.getElementById("fVitesse").innerHTML = ["14","15.5","17.5","19.5","21.5","24"].map(k => `<option value="${k}">${VITESSES[k]}</option>`).join("");
+document.getElementById("fRepart").innerHTML = Object.entries(REPARTITIONS).map(([k, v]) => `<option value="${k}">${v.nom}</option>`).join("");
 document.getElementById("fType").addEventListener("change", () => {
-  const d = DEFAUTS_TYPE[val("fType")]; remplirLargeurs(); set("fDiam", d.diam); set("fLarg", d.larg); set("fTerrain", d.terrain);
+  const d = DEFAUTS_TYPE[val("fType")]; remplirLargeurs(); set("fDiam", d.diam); set("fLarg", d.larg); set("fTerrain", d.terrain); set("fRepart", REPART_DEFAUT[val("fType")] || "road");
 });
 
 appliquerConfig(lire(K.derniere, { type:"route", diam:"622", larg:28, terrain:"route_lisse", poids:80, montage:"tubeless" }));
