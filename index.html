@@ -10,109 +10,284 @@
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --txt:#1d2330; --mut:#667085; --acc:#1f6feb; --ok:#0a7d3b; --warn:#b54708; --bd:#e3e6ea; }
+  :root {
+    --bg:#f2f4f8; --card:#fff; --txt:#0f172a; --mut:#5b6475; --acc:#1f6feb; --acc-f:#1557c0; --acc-doux:#eaf1fe;
+    --ok:#0a7d3b; --warn:#9a4a07; --warn-fond:#fff6ea; --warn-bd:#f7d9b3; --dang:#b42318; --dang-fond:#fef1f0; --dang-bd:#f5c2bd;
+    --bd:#e2e7ef; --champ:#f8fafc; --ombre:0 1px 2px rgba(15,23,42,.05), 0 6px 20px rgba(15,23,42,.06); --r:16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
+      --ok:#4ad08a; --warn:#f5b66b; --warn-fond:#2a2012; --warn-bd:#5a4120; --dang:#ff8a80; --dang-fond:#2e1517; --dang-bd:#5e2a2c;
+      --bd:#25304a; --champ:#0f172a; --ombre:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); }
+  }
+  @media (prefers-color-scheme: dark) {
+    .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
+    .seg button.actif { background:var(--acc-doux); }
+    .etat.exact { background:#123524; color:#4ad08a; }
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); }
-  header { background:var(--txt); color:#fff; padding:14px 18px; }
-  header h1 { margin:0; font-size:1.25rem; display:flex; align-items:center; gap:10px; }
-  header h1 .logo { width:36px; height:36px; flex:none; }
-  nav { display:flex; gap:6px; margin-top:10px; }
-  nav button { background:transparent; color:#cfd6e4; border:1px solid #4a5468; border-radius:6px; padding:6px 12px; cursor:pointer; }
-  nav button.actif { background:#fff; color:var(--txt); }
-  main { max-width:980px; margin:0 auto; padding:16px; }
-  .carte { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:16px; margin-bottom:16px; }
-  .grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-  label { display:block; font-size:.85rem; color:var(--mut); margin-bottom:4px; }
-  select, input { width:100%; padding:8px; border:1px solid var(--bd); border-radius:6px; font-size:1rem; background:#fff; }
-  button.prim { background:var(--acc); color:#fff; border:0; border-radius:6px; padding:10px 18px; font-size:1rem; cursor:pointer; }
-  button.sec { background:#fff; border:1px solid var(--bd); border-radius:6px; padding:6px 10px; cursor:pointer; }
-  button.dang { background:#fff; border:1px solid #f1b5ae; color:#b42318; border-radius:6px; padding:6px 10px; cursor:pointer; }
-  .pressions { display:flex; gap:16px; flex-wrap:wrap; margin:10px 0; }
-  .pression { flex:1; min-width:160px; background:#eef4ff; border-radius:10px; padding:12px; text-align:center; }
-  .pression .val { font-size:2rem; font-weight:700; }
-  .pression .psi { color:var(--mut); }
-  .badge { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:20px; font-weight:600; }
-  .b-marque { background:#e0f2e9; color:var(--ok); }
-  .b-silca { background:#e8e4ff; color:#4b2bb8; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
+  a { color:var(--acc); }
+  h2, h3, h4 { letter-spacing:-.01em; }
+
+  /* ---------- En-tête ---------- */
+  header { background:linear-gradient(135deg,#0f172a 0%,#1b2a4a 100%); color:#fff; }
+  .entete { max-width:1180px; margin:0 auto; padding:18px 20px 0; }
+  header h1 { margin:0; font-size:1.35rem; display:flex; align-items:center; gap:12px; font-weight:700; }
+  header h1 .logo { width:44px; height:44px; flex:none; border-radius:12px; box-shadow:0 4px 14px rgba(31,111,235,.45); }
+  header h1 small { display:block; font-size:.82rem; font-weight:400; color:#aeb9cf; margin-top:2px; }
+  nav { display:flex; gap:4px; margin-top:16px; }
+  nav button { background:transparent; color:#c3cde0; border:0; border-radius:12px 12px 0 0; padding:11px 18px; font-size:.95rem; font-weight:600; cursor:pointer; font-family:inherit; }
+  nav button:hover { color:#fff; }
+  nav button.actif { background:var(--bg); color:var(--txt); }
+
+  /* ---------- Mise en page ---------- */
+  main { max-width:1180px; margin:0 auto; padding:20px; }
+  .vue-calc { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+  @media (min-width:1000px) { .vue-calc { grid-template-columns:minmax(0,440px) minmax(0,1fr); } .col-res { position:sticky; top:16px; } }
+  .carte { background:var(--card); border:1px solid var(--bd); border-radius:var(--r); padding:20px; margin-bottom:16px; box-shadow:var(--ombre); }
+  .col-form .carte { margin-bottom:14px; }
+  .sec-titre { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:1.05rem; }
+  .sec-titre .num { width:28px; height:28px; border-radius:50%; background:var(--acc-doux); color:var(--acc); display:grid; place-items:center; font-size:.85rem; font-weight:700; flex:none; }
+  .champs { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; }
+  .champs .plein { grid-column:1/-1; }
+  @media (max-width:420px) { .champs { grid-template-columns:1fr; } }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px 12px; }
+
+  /* ---------- Champs ---------- */
+  label, .etiquette { display:block; font-size:.86rem; font-weight:600; color:var(--txt); margin-bottom:6px; }
+  .aide { display:block; font-size:.78rem; color:var(--mut); margin-top:5px; }
+  select, input { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--bd); border-radius:10px; font-size:16px; font-family:inherit;
+    background-color:var(--champ); color:var(--txt); transition:border-color .15s, box-shadow .15s; }
+  select { appearance:none; -webkit-appearance:none; padding-right:36px; text-overflow:ellipsis;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238592a6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 13px center; }
+  select:focus, input:focus { outline:none; border-color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent); }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+  input[type=number] { -moz-appearance:textfield; }
+  .unite { position:relative; }
+  .unite input { padding-right:46px; font-weight:600; }
+  .unite::after { content:attr(data-unite); position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--mut); font-size:.9rem; pointer-events:none; }
+  .seg-src { display:none; }
+  .seg { display:flex; flex-wrap:wrap; gap:4px; background:var(--champ); border:1px solid var(--bd); border-radius:12px; padding:4px; }
+  .seg button { flex:1 1 auto; min-height:38px; border:0; background:transparent; color:var(--mut); border-radius:9px; padding:7px 10px; font-size:.9rem; font-weight:600; cursor:pointer; font-family:inherit; }
+  .seg button:hover { color:var(--txt); }
+  .seg button.actif { background:var(--card); color:var(--acc); box-shadow:0 1px 3px rgba(15,23,42,.14); }
+  .seg.velos { display:grid; grid-template-columns:repeat(3,1fr); }
+  .puces { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .puces button { border:1px solid var(--bd); background:var(--card); color:var(--mut); border-radius:999px; padding:4px 11px; font-size:.82rem; cursor:pointer; font-family:inherit; }
+  .puces button:hover, .puces button.actif { border-color:var(--acc); color:var(--acc); background:var(--acc-doux); }
+
+  /* Réglages avancés repliables */
+  details.avances { padding:0; }
+  details.avances > summary { list-style:none; cursor:pointer; padding:18px 20px; display:flex; align-items:center; gap:10px; }
+  details.avances > summary::-webkit-details-marker { display:none; }
+  details.avances > summary .txt { flex:1; min-width:0; }
+  details.avances > summary b { display:block; font-size:1.05rem; }
+  details.avances > summary .resume { display:block; font-size:.8rem; color:var(--mut); margin-top:2px; }
+  details.avances > summary .chevron { transition:transform .2s; color:var(--mut); }
+  details.avances[open] > summary .chevron { transform:rotate(180deg); }
+  details.avances .corps { padding:0 20px 20px; }
+  .groupe { border-top:1px solid var(--bd); padding-top:14px; margin-top:4px; }
+  .groupe + .groupe { margin-top:16px; }
+  .groupe h4 { margin:0 0 12px; font-size:.9rem; display:flex; align-items:center; gap:8px; }
+
+  /* Boutons */
+  button.prim { background:var(--acc); color:#fff; border:0; border-radius:12px; padding:12px 20px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 16px color-mix(in srgb, var(--acc) 35%, transparent); transition:background .15s, transform .1s; }
+  button.prim:hover { background:var(--acc-f); }
+  button.prim:active { transform:translateY(1px); }
+  @media (max-width:999px) { .action { position:sticky; bottom:12px; z-index:5; } }
+  .action button.prim { width:100%; min-height:54px; font-size:1.05rem; }
+  button.sec { background:var(--card); color:var(--txt); border:1px solid var(--bd); border-radius:10px; padding:8px 12px; cursor:pointer; font-family:inherit; font-size:.88rem; }
+  button.sec:hover { border-color:var(--acc); color:var(--acc); }
+  button.dang { background:var(--card); border:1px solid var(--dang-bd); color:var(--dang); border-radius:10px; padding:8px 12px; cursor:pointer; font-family:inherit; font-size:.88rem; }
+
+  /* ---------- Résultat ---------- */
+  .vide-res { text-align:center; color:var(--mut); padding:28px 16px; }
+  .vide-res svg { width:56px; height:56px; opacity:.6; }
+  .res-tete { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .res-tete h2 { margin:0; font-size:1.2rem; }
+  .etat { font-size:.78rem; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .etat.exact { background:#e0f5ea; color:#0a7d3b; }
+  .etat.proche { background:var(--warn-fond); color:var(--warn); border:1px solid var(--warn-bd); }
+  .pressions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px; }
+  .pression { position:relative; border-radius:14px; padding:16px 16px 14px; text-align:left; color:#fff; overflow:hidden;
+    background:linear-gradient(140deg,#1f6feb 0%,#1048a8 100%); box-shadow:0 8px 22px rgba(31,111,235,.28); }
+  .pression + .pression { background:linear-gradient(140deg,#13306b 0%,#0f172a 100%); box-shadow:0 8px 22px rgba(15,23,42,.25); }
+  .pression.seule { grid-column:1/-1; }
+  .pression .cote { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85; }
+  .pression .val { font-size:clamp(2rem,7vw,2.7rem); font-weight:800; line-height:1.1; margin-top:6px; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .pression .val .u { font-size:.45em; font-weight:600; opacity:.85; margin-left:4px; letter-spacing:0; }
+  .pression .psi { opacity:.8; font-size:.95rem; font-variant-numeric:tabular-nums; }
+  .res-source { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; font-size:.9rem; margin:0 0 12px; }
+  .alerte { border-radius:12px; padding:10px 12px; margin:10px 0; font-size:.9rem; }
+  .ecarts { color:var(--warn); }
+  .alerte.ecarts, p.ecarts { background:var(--warn-fond); border:1px solid var(--warn-bd); border-radius:12px; padding:10px 12px; font-size:.9rem; }
+  .alerte.danger { background:var(--dang-fond); border:1px solid var(--dang-bd); color:var(--dang); }
+  .res-bloc { border-top:1px solid var(--bd); margin-top:18px; padding-top:16px; }
+  .res-bloc h3 { margin:0 0 10px; font-size:1rem; }
+  details.plus { margin-top:14px; border:1px solid var(--bd); border-radius:12px; background:var(--champ); }
+  details.plus > summary { cursor:pointer; padding:11px 14px; font-weight:600; font-size:.9rem; color:var(--txt); }
+  details.plus > .corps { padding:0 14px 6px; }
+  details.plus p { margin:0 0 10px; }
+
+  .badge { display:inline-block; font-size:.74rem; padding:2px 9px; border-radius:999px; font-weight:700; vertical-align:middle; }
+  .b-marque { background:#e0f2e9; color:#0a7d3b; }
+  .b-silca { background:#ece8ff; color:#4b2bb8; }
   .b-sram { background:#ffe3e6; color:#b0122c; }
-  table.comp td, table.comp th { text-align:center; }
-  .b-autre { background:#fff1e0; color:var(--warn); }
-  .b-perso { background:#e6f0ff; color:var(--acc); }
-  .ecarts { color:var(--warn); font-size:.9rem; }
+  .b-autre { background:#fff1e0; color:#9a4a07; }
+  .b-perso { background:#e6f0ff; color:#1f6feb; }
   .mut { color:var(--mut); font-size:.88rem; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th, td { text-align:left; padding:6px; border-bottom:1px solid var(--bd); vertical-align:top; }
-  th { color:var(--mut); font-weight:600; }
-  .hist li { margin-bottom:6px; }
-  .hist a { color:var(--acc); cursor:pointer; }
-  .cache { display:none; }
-  .ligne { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .alt td { color:var(--mut); }
   .note { font-size:.8rem; color:var(--mut); }
+
+  /* Tableaux */
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--bd); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+  table.comp td, table.comp th { text-align:center; }
+  table.comp td:first-child, table.comp th:first-child { text-align:left; }
+  table.comp td:last-child { text-align:left; }
+  .alt td { color:var(--txt); }
+  tr.ecart-ligne td { background:var(--acc-doux); }
+  table.comp td[data-l], table.alt td[data-l="Avant"], table.alt td[data-l="Arrière"] { white-space:nowrap; }
+  @media (max-width:640px) {
+    table.cartes, table.cartes tbody, table.cartes tr, table.cartes td { display:block; width:100%; }
+    table.cartes tr.entete { display:none; }
+    table.cartes tr { display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:row dense; gap:6px 12px; border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+    table.cartes td { border:0; padding:0; text-align:left !important; }
+    table.cartes td[data-l]::before { content:attr(data-l); display:block; font-size:.7rem; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; }
+    table.cartes td.plein, table.cartes td:empty { grid-column:1/-1; }
+    table.cartes td:empty { display:none; }
+  }
+
+  /* Historique */
+  .hist { list-style:none; padding:0; margin:0 0 12px; display:grid; gap:8px; }
+  .hist-item { width:100%; text-align:left; display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; background:var(--champ); border:1px solid var(--bd);
+    border-radius:12px; padding:10px 12px; cursor:pointer; color:var(--txt); font-family:inherit; font-size:.9rem; }
+  .hist-item:hover { border-color:var(--acc); }
+  .hist-titre { font-weight:700; }
+  .hist-p { grid-row:1 / span 2; grid-column:2; font-weight:800; color:var(--acc); white-space:nowrap; font-variant-numeric:tabular-nums; text-align:right; }
+  .hist-p small { display:block; font-weight:500; color:var(--mut); font-size:.75rem; }
+  .hist-detail { color:var(--mut); font-size:.8rem; }
+  .tete-carte { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .tete-carte h3 { margin:0; font-size:1.05rem; }
+
+  .cache { display:none !important; }
+  .ligne { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  @media (max-width:640px) {
+    main { padding:14px; } .carte { padding:16px; } details.avances > summary { padding:16px; } details.avances .corps { padding:0 16px 16px; }
+    .entete { padding:14px 14px 0; } nav button { padding:10px 12px; font-size:.9rem; }
+    .hist-item { grid-template-columns:1fr; } .hist-p { grid-row:auto; grid-column:1; text-align:left; margin-top:4px; } .hist-p small { display:inline; margin-left:6px; }
+  }
+  .pied { text-align:center; color:var(--mut); font-size:.78rem; padding:8px 0 28px; }
 </style>
 </head>
 <body>
 <header>
-  <h1><svg class="logo" role="img" aria-label="Logo : roue de vélo avec manomètre" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f6feb"/><circle cx="32" cy="32" r="24" fill="none" stroke="#1d2330" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#1d2330" stroke-width="1.6" stroke-dasharray="2.2 2.4"/><circle cx="32" cy="32" r="19.6" fill="none" stroke="#e8ecf3" stroke-width="2"/><g stroke="#e8ecf3" stroke-width="1.3"><line x1="45.50" y1="32.00" x2="51.00" y2="32.00"/><line x1="43.69" y1="38.75" x2="48.45" y2="41.50"/><line x1="38.75" y1="43.69" x2="41.50" y2="48.45"/><line x1="32.00" y1="45.50" x2="32.00" y2="51.00"/><line x1="25.25" y1="43.69" x2="22.50" y2="48.45"/><line x1="20.31" y1="38.75" x2="15.55" y2="41.50"/><line x1="18.50" y1="32.00" x2="13.00" y2="32.00"/><line x1="20.31" y1="25.25" x2="15.55" y2="22.50"/><line x1="25.25" y1="20.31" x2="22.50" y2="15.55"/><line x1="32.00" y1="18.50" x2="32.00" y2="13.00"/><line x1="38.75" y1="20.31" x2="41.50" y2="15.55"/><line x1="43.69" y1="25.25" x2="48.45" y2="22.50"/></g><circle cx="32" cy="32" r="13" fill="#fff" stroke="#1d2330" stroke-width="2"/><path d="M25.28 38.72A9.5 9.5 0 0 1 23.07 28.75" fill="none" stroke="#e5484d" stroke-width="3"/><path d="M23.07 28.75A9.5 9.5 0 0 1 40.93 28.75" fill="none" stroke="#2fbf71" stroke-width="3"/><path d="M40.93 28.75A9.5 9.5 0 0 1 38.72 38.72" fill="none" stroke="#f5a524" stroke-width="3"/><line x1="32" y1="32" x2="36.50" y2="24.21" stroke="#1d2330" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="32" r="2.4" fill="#1d2330"/></svg><span>Pressions pneus vélo</span></h1>
+ <div class="entete">
+  <h1><svg class="logo" role="img" aria-label="Logo : roue de vélo avec manomètre" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f6feb"/><circle cx="32" cy="32" r="24" fill="none" stroke="#1d2330" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#1d2330" stroke-width="1.6" stroke-dasharray="2.2 2.4"/><circle cx="32" cy="32" r="19.6" fill="none" stroke="#e8ecf3" stroke-width="2"/><g stroke="#e8ecf3" stroke-width="1.3"><line x1="45.50" y1="32.00" x2="51.00" y2="32.00"/><line x1="43.69" y1="38.75" x2="48.45" y2="41.50"/><line x1="38.75" y1="43.69" x2="41.50" y2="48.45"/><line x1="32.00" y1="45.50" x2="32.00" y2="51.00"/><line x1="25.25" y1="43.69" x2="22.50" y2="48.45"/><line x1="20.31" y1="38.75" x2="15.55" y2="41.50"/><line x1="18.50" y1="32.00" x2="13.00" y2="32.00"/><line x1="20.31" y1="25.25" x2="15.55" y2="22.50"/><line x1="25.25" y1="20.31" x2="22.50" y2="15.55"/><line x1="32.00" y1="18.50" x2="32.00" y2="13.00"/><line x1="38.75" y1="20.31" x2="41.50" y2="15.55"/><line x1="43.69" y1="25.25" x2="48.45" y2="22.50"/></g><circle cx="32" cy="32" r="13" fill="#fff" stroke="#1d2330" stroke-width="2"/><path d="M25.28 38.72A9.5 9.5 0 0 1 23.07 28.75" fill="none" stroke="#e5484d" stroke-width="3"/><path d="M23.07 28.75A9.5 9.5 0 0 1 40.93 28.75" fill="none" stroke="#2fbf71" stroke-width="3"/><path d="M40.93 28.75A9.5 9.5 0 0 1 38.72 38.72" fill="none" stroke="#f5a524" stroke-width="3"/><line x1="32" y1="32" x2="36.50" y2="24.21" stroke="#1d2330" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="32" r="2.4" fill="#1d2330"/></svg><span>Pressions pneus vélo<small>Avant et arrière, selon ton vélo, tes roues et ton terrain</small></span></h1>
   <nav>
     <button id="ongletCalc" class="actif" onclick="onglet('calc')">Trouver ma pression</button>
     <button id="ongletBase" onclick="onglet('base')">Base de pressions</button>
   </nav>
+ </div>
 </header>
 
 <main>
 <!-- ================= ONGLET RECHERCHE ================= -->
-<section id="vueCalc">
-  <div class="carte">
-    <div class="grille">
-      <div><label>Type de vélo</label><select id="fType"></select></div>
-      <div><label>Diamètre de roue</label><select id="fDiam"></select></div>
-      <div><label>Largeur du pneu (mm)</label><select id="fModeLarg" style="margin-bottom:4px"><option value="mesuree">Largeur mesurée (pneu monté)</option><option value="nominale">Largeur nominale (marquée sur le pneu)</option></select><input id="fLarg" type="number" min="18" max="130" step="1" list="largeurs"><datalist id="largeurs"></datalist></div>
-      <div><label>Largeur interne de jante (mm)</label><input id="fJante" type="number" min="10" max="50" step="1" list="jantes" placeholder="inconnue"><datalist id="jantes"><option value="17"><option value="19"><option value="21"><option value="23"><option value="25"><option value="30"><option value="32"></datalist></div>
-      <div><label>Type de jante</label><select id="fTypeJante"><option value="">Inconnu</option><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option><option value="XPLR">TSS : Zipp 303 XPLR (hookless)</option><option value="C">C : à crochets, non tubeless</option></select></div>
-      <div><label>Terrain</label><select id="fTerrain"></select></div>
-      <div><label>Poids cycliste équipé + vélo (kg)</label><input id="fPoids" type="number" min="30" max="200" step="1"></div>
-      <div><label>Montage</label><select id="fMontage"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
-      <div><label>Type de pneu (carcasse SILCA)</label><select id="fCarcasse"></select></div>
-      <div><label>Vitesse moyenne (SILCA)</label><select id="fVitesse"></select></div>
-      <div><label>Répartition du poids avant / arrière</label><select id="fRepart"></select></div>
-      <div><label>Carcasse du pneu (SRAM)</label><select id="fCarcSram"><option value="fin">Fin</option><option value="standard">Standard</option><option value="renforcee">Renforcée</option><option value="gy_inter">Goodyear XPLR Inter (gravel)</option><option value="gy_slick">Goodyear XPLR Slick (gravel)</option><option value="gy_vector">Goodyear Vectorᴿ XPLR (gravel)</option></select></div>
-      <div><label>Conditions (SRAM)</label><select id="fMeteo"><option value="sec">Sec</option><option value="humide">Humide</option></select></div>
+<section id="vueCalc" class="vue-calc">
+  <form class="col-form" id="formCalc" onsubmit="event.preventDefault(); lancerRecherche()">
+    <div class="carte">
+      <h2 class="sec-titre"><span class="num">1</span>Vélo et roue</h2>
+      <div class="champs">
+        <div class="plein"><span class="etiquette">Type de vélo</span><select id="fType" class="seg-src"></select><div class="seg velos" data-pour="fType"></div></div>
+        <div><label for="fDiam">Diamètre de roue</label><select id="fDiam"></select></div>
+        <div><label for="fJante">Largeur interne de jante</label><div class="unite" data-unite="mm"><input id="fJante" type="number" inputmode="numeric" min="10" max="50" step="1" list="jantes" placeholder="inconnue"></div><datalist id="jantes"><option value="17"><option value="19"><option value="21"><option value="23"><option value="25"><option value="30"><option value="32"></datalist><span class="aide">Laisse vide si tu ne la connais pas.</span></div>
+        <div class="plein"><label for="fTypeJante">Type de jante</label><select id="fTypeJante"><option value="">Inconnu</option><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option><option value="XPLR">TSS : Zipp 303 XPLR (hookless)</option><option value="C">C : à crochets, non tubeless</option></select></div>
+      </div>
     </div>
-    <p style="margin-top:14px"><button class="prim" onclick="rechercher()">Afficher les pressions</button></p>
-  </div>
 
-  <div id="resultat" class="carte cache"></div>
+    <div class="carte">
+      <h2 class="sec-titre"><span class="num">2</span>Pneu</h2>
+      <div class="champs">
+        <div class="plein"><label for="fLarg">Largeur du pneu</label><div class="unite" data-unite="mm"><input id="fLarg" type="number" inputmode="decimal" min="18" max="130" step="1" list="largeurs"></div><datalist id="largeurs"></datalist><div class="puces" id="pucesLarg"></div></div>
+        <div class="plein"><span class="etiquette">Cette largeur est…</span><select id="fModeLarg" class="seg-src"><option value="mesuree">Mesurée (pneu monté)</option><option value="nominale">Nominale (marquée sur le pneu)</option></select><div class="seg" data-pour="fModeLarg"></div></div>
+        <div class="plein"><span class="etiquette">Montage</span><select id="fMontage" class="seg-src"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select><div class="seg" data-pour="fMontage"></div></div>
+      </div>
+    </div>
 
-  <div class="carte">
-    <h3 style="margin-top:0">10 dernières recherches</h3>
-    <ol id="historique" class="hist"></ol>
-    <button class="sec" onclick="viderHistorique()">Vider l'historique</button>
+    <div class="carte">
+      <h2 class="sec-titre"><span class="num">3</span>Cycliste et terrain</h2>
+      <div class="champs">
+        <div class="plein"><label for="fPoids">Poids total : cycliste équipé + vélo</label><div class="unite" data-unite="kg"><input id="fPoids" type="number" inputmode="decimal" min="30" max="200" step="1"></div></div>
+        <div class="plein"><label for="fTerrain">Terrain</label><select id="fTerrain"></select><span class="aide" id="fTerrainAide"></span></div>
+      </div>
+    </div>
+
+    <details class="carte avances" id="avances">
+      <summary><span class="txt"><b>Réglages avancés</b><span class="resume" id="resumeAvances"></span></span>
+        <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="corps">
+        <div class="groupe">
+          <h4><span class="badge b-silca">SILCA</span> Calculateur SILCA</h4>
+          <div class="champs">
+            <div class="plein"><label for="fCarcasse">Type de pneu (carcasse)</label><select id="fCarcasse"></select><span class="aide" id="fCarcasseAide"></span></div>
+            <div class="plein"><label for="fVitesse">Vitesse moyenne</label><select id="fVitesse"></select><span class="aide" id="fVitesseAide"></span></div>
+            <div class="plein"><label for="fRepart">Répartition du poids avant / arrière</label><select id="fRepart"></select></div>
+          </div>
+        </div>
+        <div class="groupe">
+          <h4><span class="badge b-sram">SRAM</span> Calculateur SRAM AXS</h4>
+          <div class="champs">
+            <div class="plein"><label for="fCarcSram">Carcasse du pneu</label><select id="fCarcSram"><option value="fin">Fin</option><option value="standard">Standard</option><option value="renforcee">Renforcée</option><option value="gy_inter">Goodyear XPLR Inter (gravel)</option><option value="gy_slick">Goodyear XPLR Slick (gravel)</option><option value="gy_vector">Goodyear Vectorᴿ XPLR (gravel)</option></select></div>
+            <div class="plein"><span class="etiquette">Conditions</span><select id="fMeteo" class="seg-src"><option value="sec">Sec</option><option value="humide">Humide</option></select><div class="seg" data-pour="fMeteo"></div></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="action"><button class="prim" type="submit">Afficher les pressions</button></div>
+  </form>
+
+  <div class="col-res">
+    <div id="resultatVide" class="carte vide-res">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 10V5M7.5 16.5l3-3M16.5 16.5l-3-3"/></svg>
+      <p>Renseigne ton vélo puis appuie sur <b>Afficher les pressions</b>.</p>
+    </div>
+    <div id="resultat" class="carte cache"></div>
+
+    <div class="carte">
+      <div class="tete-carte"><h3>10 dernières recherches</h3><button class="sec" type="button" onclick="viderHistorique()">Vider l'historique</button></div>
+      <ol id="historique" class="hist"></ol>
+    </div>
   </div>
 </section>
 
 <!-- ================= ONGLET BASE ================= -->
 <section id="vueBase" class="cache">
   <div class="carte">
-    <h3 style="margin-top:0" id="titreForm">Ajouter une pression</h3>
+    <h2 class="sec-titre" style="margin-bottom:6px"><span class="num">+</span><span id="titreForm">Ajouter une pression</span></h2>
+    <p class="mut" style="margin:0 0 16px">Complète la base avec une valeur d'une marque, d'un calculateur ou de ton expérience. Indique toujours la source.</p>
     <div class="grille">
-      <div><label>Type de vélo</label><select id="eType"></select></div>
-      <div><label>Diamètre</label><select id="eDiam"></select></div>
-      <div><label>Largeur (mm, vide = toutes ; SILCA = largeur mesurée)</label><input id="eLarg" type="number"></div>
-      <div><label>Jante interne (mm, vide = non précisé)</label><input id="eJante" type="number"></div>
-      <div><label>Terrain</label><select id="eTerrain"></select></div>
-      <div><label>Poids système (kg, vide = inconnu)</label><input id="ePoids" type="number"></div>
-      <div><label>Montage</label><select id="eMontage"><option value="">Non précisé</option><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
-      <div><label>Unité saisie</label><select id="eUnite"><option value="bar">bar</option><option value="psi">psi</option></select></div>
-      <div><label>Avant (ou minimum si plage)</label><input id="eAvant" type="number" step="0.01"></div>
-      <div><label>Arrière (ou maximum si plage)</label><input id="eArriere" type="number" step="0.01"></div>
-      <div><label>Type de valeur</label><select id="ePlage"><option value="0">Avant / arrière</option><option value="1">Plage min–max</option></select></div>
-      <div><label>Source</label><select id="eSource"><option value="marque">Marque</option><option value="silca">SILCA</option><option value="sram">SRAM</option><option value="autre">Autre</option><option value="perso">Mon expérience</option></select></div>
-      <div><label>Détail de la source (ex. « Vittoria »)</label><input id="eSourceDetail"></div>
-      <div style="grid-column:1/-1"><label>Lien de la source</label><input id="eUrl" placeholder="https://..."></div>
-      <div style="grid-column:1/-1"><label>Note</label><input id="eNote"></div>
+      <div><label for="eType">Type de vélo</label><select id="eType"></select></div>
+      <div><label for="eDiam">Diamètre</label><select id="eDiam"></select></div>
+      <div><label for="eLarg">Largeur du pneu (mm)</label><input id="eLarg" type="number"><span class="aide">Vide = toutes. Pour SILCA : largeur mesurée.</span></div>
+      <div><label for="eJante">Largeur interne de jante (mm)</label><input id="eJante" type="number"><span class="aide">Vide = non précisée.</span></div>
+      <div><label for="eTerrain">Terrain</label><select id="eTerrain"></select></div>
+      <div><label for="ePoids">Poids total (kg)</label><input id="ePoids" type="number"><span class="aide">Cycliste équipé + vélo. Vide = inconnu.</span></div>
+      <div><label for="eMontage">Montage</label><select id="eMontage"><option value="">Non précisé</option><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
+      <div><label for="eUnite">Unité saisie</label><select id="eUnite"><option value="bar">bar</option><option value="psi">psi</option></select></div>
+      <div><label for="ePlage">Type de valeur</label><select id="ePlage"><option value="0">Avant / arrière</option><option value="1">Plage min–max</option></select></div>
+      <div><label for="eAvant">Avant (ou minimum si plage)</label><input id="eAvant" type="number" step="0.01"></div>
+      <div><label for="eArriere">Arrière (ou maximum si plage)</label><input id="eArriere" type="number" step="0.01"></div>
+      <div><label for="eSource">Source</label><select id="eSource"><option value="marque">Marque</option><option value="silca">SILCA</option><option value="sram">SRAM</option><option value="autre">Autre</option><option value="perso">Mon expérience</option></select></div>
+      <div><label for="eSourceDetail">Détail de la source</label><input id="eSourceDetail" placeholder="ex. Vittoria, mon essai"></div>
+      <div style="grid-column:1/-1"><label for="eUrl">Lien de la source</label><input id="eUrl" placeholder="https://..."></div>
+      <div style="grid-column:1/-1"><label for="eNote">Note</label><input id="eNote"></div>
     </div>
-    <p class="ligne" style="margin-top:14px">
+    <p class="ligne" style="margin:18px 0 0">
       <button class="prim" onclick="enregistrerEntree()">Enregistrer</button>
       <button class="sec" onclick="viderForm()">Annuler</button>
       <input type="hidden" id="eId">
@@ -120,8 +295,8 @@
   </div>
 
   <div class="carte">
-    <div class="ligne" style="justify-content:space-between">
-      <h3 style="margin:0">Base (<span id="nbEntrees">0</span> pressions)</h3>
+    <div class="tete-carte">
+      <h3>Base (<span id="nbEntrees">0</span> pressions)</h3>
       <div class="ligne">
         <select id="filtreType" onchange="afficherBase()" style="width:auto"></select>
         <button class="sec" onclick="exporter()">Exporter (JSON)</button>
@@ -130,9 +305,10 @@
         <button class="dang" onclick="reinitialiser()">Réinitialiser</button>
       </div>
     </div>
-    <div style="overflow-x:auto; margin-top:10px"><table id="tableBase"></table></div>
+    <div style="overflow-x:auto"><table id="tableBase"></table></div>
   </div>
 </section>
+<p class="pied">Valeurs indicatives : points de départ à ajuster. Ne dépasse jamais la pression maximale du pneu et de la jante.</p>
 </main>
 
 <script>
@@ -464,32 +640,41 @@ function rechercher(sansHistorique) {
   const candidats = BASE.filter(e => e.type === c.type).map(e => ({ e, ...score(e, c) })).sort((a, b) => a.s - b.s)
     .map(x => { const a = ajusterSilca(x.e, c); return a ? { ...x, e:a.e, adj:a } : x; });
   const zone = document.getElementById("resultat"); zone.classList.remove("cache");
+  document.getElementById("resultatVide").classList.add("cache");
   if (!candidats.length) { zone.innerHTML = `<p>Aucune pression dans la base pour le type « ${TYPES[c.type]} ». Ajoute-en une dans l'onglet <b>Base de pressions</b>.</p>`; return; }
   const m = candidats[0];
   const tss = estTSS(c.typeJante);
   const plafonne = tss && Math.max(m.e.avant ?? 0, m.e.arriere) > PMAX_TSS;
   const affiche = plafonne ? { ...m.e, avant: m.e.avant == null ? null : Math.min(m.e.avant, PMAX_TSS), arriere: Math.min(m.e.arriere, PMAX_TSS) } : m.e;
-  zone.innerHTML = `
-    <h3 style="margin-top:0">Pression conseillée ${m.ecarts.length ? "(valeur la plus proche)" : "(correspondance exacte)"}</h3>
-    ${blocPression(affiche)}
-    ${plafonne ? `<p class="ecarts"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
-      Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
-    ${m.adj ? `<p class="mut">🔧 Valeur SILCA ajustée à tes réglages (${esc(CARCASSES[c.carcasse].nom)}, ${esc(VITESSES[c.vitesse])}, répartition ${REPARTITIONS[c.repartition].nom})
+  // Compatibilité pneu / jante : visible en alerte si le pneu est hors plage, sinon rangée dans les détails.
+  const compat = blocCompat(c), compatHors = compat.includes('class="ecarts"');
+  const details = [
+    m.adj ? `<p class="mut">🔧 Valeur SILCA ajustée à tes réglages (${esc(CARCASSES[c.carcasse].nom)}, ${esc(VITESSES[c.vitesse])}, répartition ${REPARTITIONS[c.repartition].nom})
       à partir du relevé SILCA (${esc(CARCASSES[m.adj.p.carcasse].nom)}, ${esc(VITESSES[m.adj.p.vitesse])}, ${REPARTITIONS[m.adj.p.repartition].nom} : ${fmtN(m.adj.base.avant)} / ${fmtN(m.adj.base.arriere)} bar),
-      avec les coefficients du <a href="${URL_SILCA}" target="_blank" rel="noopener">calculateur SILCA</a>.</p>` : ""}
-    ${blocVerifSilca(m, c)}
-    ${m.e.source === "silca" && !m.adj && !paramsSilca(m.e) ? `<p class="mut">Cette valeur SILCA n'a pas de réglages connus (carcasse, vitesse, répartition) : elle n'est pas ajustée.</p>` : ""}
-    ${m.e.source !== "silca" ? `<p class="mut">La carcasse SILCA, la vitesse et la répartition ne s'appliquent qu'aux valeurs SILCA ; cette valeur vient d'une autre source.</p>` : ""}
-    ${c.montage === "chambre" && c.carcasse !== "mid-range-butyl" && m.e.source === "silca" ? `<p class="mut">SILCA traite une chambre latex comme du tubeless. Avec une chambre butyle, SILCA ne propose que « Milieu de gamme, chambre butyle ».</p>` : ""}
-    ${blocJante(c)}
+      avec les coefficients du <a href="${URL_SILCA}" target="_blank" rel="noopener">calculateur SILCA</a>.</p>` : "",
+    blocVerifSilca(m, c),
+    m.e.source === "silca" && !m.adj && !paramsSilca(m.e) ? `<p class="mut">Cette valeur SILCA n'a pas de réglages connus (carcasse, vitesse, répartition) : elle n'est pas ajustée.</p>` : "",
+    m.e.source !== "silca" ? `<p class="mut">La carcasse SILCA, la vitesse et la répartition ne s'appliquent qu'aux valeurs SILCA ; cette valeur vient d'une autre source.</p>` : "",
+    c.montage === "chambre" && c.carcasse !== "mid-range-butyl" && m.e.source === "silca" ? `<p class="mut">SILCA traite une chambre latex comme du tubeless. Avec une chambre butyle, SILCA ne propose que « Milieu de gamme, chambre butyle ».</p>` : "",
+    blocJante(c),
+    compatHors ? "" : compat,
+    m.e.note ? `<p class="mut">📝 ${esc(m.e.note)}</p>` : ""
+  ].join("");
+  zone.innerHTML = `
+    <div class="res-tete"><h2>Pression conseillée</h2>
+      <span class="etat ${m.ecarts.length ? "proche" : "exact"}">${m.ecarts.length ? "Valeur la plus proche" : "Correspondance exacte"}</span></div>
+    ${blocPression(affiche)}
+    <p class="res-source">${badge(m.e)} <span>${esc(m.e.sourceDetail || "")}</span> ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
+    ${plafonne ? `<p class="alerte danger"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
+      Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
     ${m.ecarts.length ? `<p class="ecarts">⚠️ Cette valeur diffère de ta configuration : ${m.ecarts.join(", ")}.</p>` : ""}
-    <p>${badge(m.e)} ${esc(m.e.sourceDetail || "")} ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
-    ${m.e.note ? `<p class="mut">${esc(m.e.note)}</p>` : ""}
-    ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="mut">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
+    ${compatHors ? compat : ""}
+    ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="ecarts">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
+    <details class="plus"><summary>Détails de la valeur, jante et hypothèses</summary><div class="corps">${details}</div></details>
     ${blocComparaison(c, candidats)}
-    ${candidats.length > 1 ? `<h4>Autres valeurs proches</h4><table class="alt"><tr><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
-      ${candidats.slice(1, 5).map(x => `<tr><td>${fmt(x.e.avant)}</td><td>${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td>${x.e.larg ?? "—"}</td><td>${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td>${x.e.poids ?? "—"}</td><td>${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table>` : ""}
-    <p class="note">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
+    ${candidats.length > 1 ? `<div class="res-bloc"><h3>Autres valeurs proches</h3><table class="alt cartes"><tr class="entete"><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
+      ${candidats.slice(1, 5).map(x => `<tr><td data-l="Avant">${fmt(x.e.avant)}</td><td data-l="Arrière">${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td data-l="Largeur">${x.e.larg ?? "—"}</td><td data-l="Terrain" class="plein">${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td data-l="Poids">${x.e.poids ?? "—"}</td><td class="plein">${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table></div>` : ""}
+    <p class="note" style="margin-top:16px">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
   if (!sansHistorique) ajouterHistorique(c, affiche);
 }
 
@@ -502,39 +687,41 @@ function blocComparaison(c, candidats) {
   const lignes = [];
   const r05 = x => x == null ? null : Math.round(x * 20) / 20;
   const vSilca = si ? { avant:r05(si.e.avant), arriere:r05(si.e.arriere) } : null;
-  if (si) lignes.push(`<tr><td>${badge(si.e)} SILCA${si.adj ? " <i>(ajustée)</i>" : ""}</td><td>${fmtN(vSilca.avant)} bar<br><span class="note">${si.e.avant == null ? "" : virg(Math.round(si.e.avant / 0.0689476 * 2) / 2) + " psi"}</span></td>
-    <td>${fmtN(vSilca.arriere)} bar<br><span class="note">${virg(Math.round(si.e.arriere / 0.0689476 * 2) / 2)} psi</span></td>
-    <td class="note">${si.ecarts.length ? "relevé le plus proche : " + esc(si.ecarts.join(", ")) : "relevé exact"}</td></tr>`);
-  else lignes.push(`<tr><td>${badge({ source:"silca" })} SILCA</td><td colspan="3" class="note">aucun relevé SILCA pour ce type de vélo</td></tr>`);
+  if (si) lignes.push(`<tr><td class="plein">${badge(si.e)} SILCA${si.adj ? " <i>(ajustée)</i>" : ""}</td><td data-l="Avant">${fmtN(vSilca.avant)} bar<br><span class="note">${si.e.avant == null ? "" : virg(Math.round(si.e.avant / 0.0689476 * 2) / 2) + " psi"}</span></td>
+    <td data-l="Arrière">${fmtN(vSilca.arriere)} bar<br><span class="note">${virg(Math.round(si.e.arriere / 0.0689476 * 2) / 2)} psi</span></td>
+    <td class="note plein">${si.ecarts.length ? "relevé le plus proche : " + esc(si.ecarts.join(", ")) : "relevé exact"}</td></tr>`);
+  else lignes.push(`<tr><td class="plein">${badge({ source:"silca" })} SILCA</td><td colspan="3" class="note plein">aucun relevé SILCA pour ce type de vélo</td></tr>`);
   let vSram = null;
-  if (sr.horsChamp) lignes.push(`<tr><td>${badge({ source:"sram" })} SRAM</td><td colspan="3" class="note">${esc(sr.horsChamp)}</td></tr>`);
+  if (sr.horsChamp) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td colspan="3" class="note plein">${esc(sr.horsChamp)}</td></tr>`);
   else {
     const av = arrondiSram(sr.avant), ar = arrondiSram(sr.arriere);
-    if (sr.incompatible) lignes.push(`<tr><td>${badge({ source:"sram" })} SRAM</td><td colspan="3" class="ecarts">SRAM n'affiche pas de valeur : avec ${sr.p.typeJante === "XPLR" ? "la Zipp 303 XPLR" : `une jante de ${sr.p.jante} mm`}, il n'accepte que des pneus de ${sr.incompatible[2]} à ${sr.incompatible[3]} mm (largeur indiquée).
+    if (sr.incompatible) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td colspan="3" class="ecarts plein">SRAM n'affiche pas de valeur : avec ${sr.p.typeJante === "XPLR" ? "la Zipp 303 XPLR" : `une jante de ${sr.p.jante} mm`}, il n'accepte que des pneus de ${sr.incompatible[2]} à ${sr.incompatible[3]} mm (largeur indiquée).
       <span class="mut">À titre indicatif, sa formule donnerait ${virg(av)} / ${virg(ar)} bar.</span></td></tr>`);
     else { vSram = { avant:av, arriere:ar };
-      lignes.push(`<tr><td>${badge({ source:"sram" })} SRAM</td><td>${virg(av)} bar<br><span class="note">${virg(psiSram(sr.avant))} psi</span></td>
-        <td>${virg(ar)} bar<br><span class="note">${virg(psiSram(sr.arriere))} psi</span></td><td class="note">calcul exact pour ta configuration</td></tr>`); }
+      lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td data-l="Avant">${virg(av)} bar<br><span class="note">${virg(psiSram(sr.avant))} psi</span></td>
+        <td data-l="Arrière">${virg(ar)} bar<br><span class="note">${virg(psiSram(sr.arriere))} psi</span></td><td class="note plein">calcul exact pour ta configuration</td></tr>`); }
   }
   if (vSilca && vSram) {
     const d = (a, b) => a == null || b == null ? "—" : `${a - b >= 0 ? "+" : "−"}${fmtN(Math.abs(a - b))} bar (${a - b >= 0 ? "+" : "−"}${Math.round(Math.abs(a - b) / b * 100)} %)`;
-    lignes.push(`<tr><td><b>Écart SRAM − SILCA</b></td><td>${d(vSram.avant, vSilca.avant)}</td><td>${d(vSram.arriere, vSilca.arriere)}</td><td></td></tr>`);
+    lignes.push(`<tr class="ecart-ligne"><td class="plein"><b>Écart SRAM − SILCA</b></td><td data-l="Avant">${d(vSram.avant, vSilca.avant)}</td><td data-l="Arrière">${d(vSram.arriere, vSilca.arriere)}</td><td></td></tr>`);
   }
-  let verif = "";
+  let verif = "", alerteSram = "";
   if (!sr.horsChamp) {
     const q = sr.p;
     verif = `<p class="mut">🔎 Pour retrouver la valeur dans <a href="${URL_SRAM}" target="_blank" rel="noopener">SRAM</a>, saisis : discipline <b>${SRAM.discipline[q.type][0]}</b>,
       terrain <b>${SRAM.terrain[q.terrain][0]}</b>, poids du cycliste + poids du vélo = <b>${q.poids} kg</b> au total, carcasse <b>${SRAM.carcasse[sr.carcasse][0]}</b> avant et arrière,
       largeur indiquée <b>${q.larg} mm</b>, diamètre <b>${sr.nomDiam}</b>, type de jante <b>${SRAM.jante[q.typeJante][0]}</b>, largeur interne <b>${q.jante} mm</b>.</p>
-      ${sr.hyp.length ? `<p class="mut">Hypothèses pour SRAM : ${esc(sr.hyp.join(" ; "))}.</p>` : ""}
-      ${sr.limHookless && !sr.incompatible ? `<p class="ecarts">⚠️ SRAM avertit que cette pression dépasse le maximum qu'il admet pour une jante sans crochets avec un pneu de ${q.larg} mm (${virg(sr.limHookless)} bar).</p>` : ""}`;
+      ${sr.hyp.length ? `<p class="mut">Hypothèses pour SRAM : ${esc(sr.hyp.join(" ; "))}.</p>` : ""}`;
+    if (sr.limHookless && !sr.incompatible) alerteSram = `<p class="ecarts">⚠️ SRAM avertit que cette pression dépasse le maximum qu'il admet pour une jante sans crochets avec un pneu de ${q.larg} mm (${virg(sr.limHookless)} bar).</p>`;
   }
-  return `<h4>Comparaison SILCA / SRAM</h4>
-    <table class="alt comp"><tr><th>Source</th><th>Avant</th><th>Arrière</th><th>Remarque</th></tr>${lignes.join("")}</table>
+  return `<div class="res-bloc"><h3>Comparaison SILCA / SRAM</h3>
+    <table class="alt comp cartes"><tr class="entete"><th>Source</th><th>Avant</th><th>Arrière</th><th>Remarque</th></tr>${lignes.join("")}</table>
+    ${alerteSram}
+    <details class="plus"><summary>Comment retrouver ces valeurs, et pourquoi elles diffèrent</summary><div class="corps">
     ${verif}
     <p class="mut">Les deux calculateurs ne regardent pas les mêmes choses. SILCA part de la largeur mesurée du pneu monté, du type de surface (route lisse à gravier meuble), de la vitesse et de la carcasse.
       SRAM part de la largeur indiquée sur le pneu, qu'il corrige selon la largeur de jante, du type de jante (crochets, sans crochets, chambre), du temps sec ou humide, et met toujours l'avant à 94 % de l'arrière.
-      SRAM ne distingue pas la route lisse du gravier : seul le choix route / gravel change sa valeur (gravel = 90 % de la route).</p>`;
+      SRAM ne distingue pas la route lisse du gravier : seul le choix route / gravel change sa valeur (gravel = 90 % de la route).</p></div></details></div>`;
 }
 
 // Réglages à saisir dans le calculateur SILCA pour retrouver exactement la valeur affichée.
@@ -574,7 +761,7 @@ function blocJante(c) {
     ? `Largeur mesurée saisie : <b>${f(c.larg)} mm</b>, utilisée telle quelle pour SILCA. Largeur nominale estimée pour les tableaux des marques : <b>${f(v)} mm</b>`
     : `Largeur nominale saisie : <b>${f(c.larg)} mm</b>, utilisée pour les tableaux des marques. Largeur réelle estimée sur ta jante, utilisée pour SILCA : <b>${f(v)} mm</b>`}
     (jante ${c.jante} mm ; ${regleJante(c.type).src}).</p>
-    ${blocCompat(c)}${blocTypeJante(c)}`;
+    ${blocTypeJante(c)}`;
 }
 
 function blocPression(e0) {
@@ -583,10 +770,11 @@ function blocPression(e0) {
     psiAv: e0.avant == null ? null : Math.round(e0.avant / 0.0689476 * 2) / 2, psiAr: Math.round(e0.arriere / 0.0689476 * 2) / 2 }
     : e0.source === "sram" && !e0.plage ? { ...e0, avant: e0.avant == null ? null : arrondiSram(e0.avant), arriere: arrondiSram(e0.arriere),
     psiAv: e0.avant == null ? null : psiSram(e0.avant), psiAr: psiSram(e0.arriere) } : e0;
-  if (e.plage) return `<div class="pressions"><div class="pression"><div>Plage avant et arrière</div><div class="val">${fmtN(e.avant)} – ${fmtN(e.arriere)} bar</div><div class="psi">${Math.round(e.avant*PSI)} – ${Math.round(e.arriere*PSI)} psi</div></div></div>`;
+  const u = `<span class="u">bar</span>`;
+  if (e.plage) return `<div class="pressions"><div class="pression seule"><div class="cote">Plage avant et arrière</div><div class="val">${fmtN(e.avant)} – ${fmtN(e.arriere)} ${u}</div><div class="psi">${Math.round(e.avant*PSI)} – ${Math.round(e.arriere*PSI)} psi</div></div></div>`;
   return `<div class="pressions">
-    <div class="pression"><div>Avant</div>${e.avant == null ? `<div class="val">—</div><div class="psi">pneu spécifique arrière</div>` : `<div class="val">${fmtN(e.avant)} bar</div><div class="psi">${e.psiAv ?? (e.avant*PSI).toFixed(1)} psi</div>`}</div>
-    <div class="pression"><div>Arrière</div><div class="val">${fmtN(e.arriere)} bar</div><div class="psi">${e.psiAr ?? (e.arriere*PSI).toFixed(1)} psi</div></div></div>`;
+    <div class="pression"><div class="cote">Avant</div>${e.avant == null ? `<div class="val">—</div><div class="psi">pneu spécifique arrière</div>` : `<div class="val">${fmtN(e.avant)} ${u}</div><div class="psi">${e.psiAv ?? (e.avant*PSI).toFixed(1)} psi</div>`}</div>
+    <div class="pression"><div class="cote">Arrière</div><div class="val">${fmtN(e.arriere)} ${u}</div><div class="psi">${e.psiAr ?? (e.arriere*PSI).toFixed(1)} psi</div></div></div>`;
 }
 
 /* ============================================================
@@ -604,9 +792,14 @@ function afficherHistorique() {
   document.getElementById("historique").innerHTML = h.length ? h.map((x, i) => {
     const c = x.config, d = new Date(x.date);
     const p = x.plage ? `${fmtN(x.avant)}–${fmtN(x.arriere)} bar` : `AV ${fmtN(x.avant)} / AR ${fmtN(x.arriere)} bar`;
-    return `<li><a onclick="rejouer(${i})">${TYPES[c.type]}, ${c.larg} mm${c.jante ? ` (jante ${c.jante}${c.typeJante ? " " + c.typeJante : ""})` : c.typeJante ? ` (jante ${c.typeJante})` : ""}, ${DIAMETRES[c.diam]}, ${TERRAINS[c.terrain]}, ${c.poids} kg, ${c.montage}${c.carcasse ? `, ${CARCASSES[c.carcasse].nom.split(" (")[0].toLowerCase()}, ${VITESSES[c.vitesse].split(" (")[0].toLowerCase()}, ${REPARTITIONS[c.repartition].nom.split(" ")[0]}` : ""}</a>
-      → <b>${p}</b> <span class="mut">(${x.source}, ${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})})</span></li>`;
-  }).join("") : `<li class="mut" style="list-style:none">Aucune recherche pour l'instant.</li>`;
+    const jante = c.jante ? `jante ${c.jante}${c.typeJante ? " " + c.typeJante : ""}` : c.typeJante ? `jante ${c.typeJante}` : "";
+    const reglages = c.carcasse ? `${CARCASSES[c.carcasse].nom.split(" (")[0].toLowerCase()}, ${VITESSES[c.vitesse].split(" (")[0].toLowerCase()}, ${REPARTITIONS[c.repartition].nom.split(" ")[0]}` : "";
+    const detail = [jante, DIAMETRES[c.diam], TERRAINS[c.terrain], c.montage === "chambre" ? "chambre à air" : c.montage, reglages].filter(Boolean).join(" · ");
+    return `<li><button type="button" class="hist-item" onclick="rejouer(${i})">
+      <span class="hist-titre">${TYPES[c.type]} · ${c.larg} mm · ${c.poids} kg</span>
+      <span class="hist-p">${p}<small>${esc(x.source || "")} · ${d.toLocaleDateString("fr-FR")} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></span>
+      <span class="hist-detail">${esc(detail)}</span></button></li>`;
+  }).join("") : `<li class="mut">Aucune recherche pour l'instant.</li>`;
 }
 function rejouer(i) { const x = lire(K.hist, [])[i]; if (!x) return; appliquerConfig(x.config); rechercher(true); }
 function viderHistorique() { if (confirm("Vider l'historique ?")) { ecrire(K.hist, []); afficherHistorique(); } }
@@ -687,12 +880,63 @@ const badge = e => { const [t, c] = SOURCES[e.source] || SOURCES.autre; return `
 const options = (obj, vide) => (vide ? `<option value="">${vide}</option>` : "") + Object.entries(obj).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 
 function remplirLargeurs() {
-  document.getElementById("largeurs").innerHTML = (LARGEURS[val("fType")] || []).map(l => `<option value="${l}">`).join("");
+  const l = LARGEURS[val("fType")] || [];
+  document.getElementById("largeurs").innerHTML = l.map(x => `<option value="${x}">`).join("");
+  document.getElementById("pucesLarg").innerHTML = l.map(x => `<button type="button" data-v="${x}" onclick="set('fLarg', ${x}); majPucesLarg()">${x}</button>`).join("");
+  majPucesLarg();
+}
+function majPucesLarg() {
+  document.querySelectorAll("#pucesLarg button").forEach(b => b.classList.toggle("actif", b.dataset.v === val("fLarg")));
+}
+/* Boutons segmentés : ils pilotent un <select> caché, qui reste la référence pour le calcul. */
+function creerSegments() {
+  document.querySelectorAll(".seg[data-pour]").forEach(seg => {
+    const sel = document.getElementById(seg.dataset.pour);
+    const court = seg.classList.contains("velos"); // « VAE (ville / trekking) » → « VAE »
+    seg.innerHTML = [...sel.options].map(o => `<button type="button" data-v="${o.value}" title="${esc(o.textContent)}">${esc(court ? o.textContent.split(" (")[0] : o.textContent)}</button>`).join("");
+    seg.addEventListener("click", ev => {
+      const b = ev.target.closest("button"); if (!b) return;
+      sel.value = b.dataset.v; sel.dispatchEvent(new Event("change")); majSegments();
+    });
+  });
+  majSegments();
+}
+function majSegments() {
+  document.querySelectorAll(".seg[data-pour]").forEach(seg => {
+    const v = val(seg.dataset.pour);
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("actif", b.dataset.v === v));
+  });
+}
+function majResumeAvances() {
+  const t = id => { const s = document.getElementById(id); return s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent.split(" (")[0] : ""; };
+  document.getElementById("resumeAvances").textContent = `SILCA : ${t("fCarcasse")}, ${t("fVitesse").toLowerCase()}, ${t("fRepart")} · SRAM : ${t("fCarcSram")}, ${t("fMeteo").toLowerCase()}`;
+}
+function majInterface() { majSegments(); majPucesLarg(); majResumeAvances(); majAidesSelects(); }
+function lancerRecherche() {
+  rechercher();
+  if (window.innerWidth < 1000 && !document.getElementById("resultat").classList.contains("cache"))
+    document.getElementById("resultat").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+/* Listes aux libellés longs : le menu affiche le nom court, le complément s'affiche sous le champ (plus rien de tronqué). */
+const SELECTS_COURTS = { fTerrain:"Équivalent ", fCarcasse:"", fVitesse:"Nom SILCA : " };
+function raccourcirSelects() {
+  for (const id in SELECTS_COURTS) {
+    const sel = document.getElementById(id);
+    [...sel.options].forEach(o => { const m = o.textContent.match(/^(.*?) \((.*)\)$/); if (m) { o.title = o.textContent; o.textContent = m[1]; o.dataset.detail = m[2]; } });
+    sel.addEventListener("change", majAidesSelects);
+  }
+}
+function majAidesSelects() {
+  for (const id in SELECTS_COURTS) {
+    const sel = document.getElementById(id), o = sel.options[sel.selectedIndex], d = o && o.dataset.detail;
+    document.getElementById(id + "Aide").textContent = d ? SELECTS_COURTS[id] + d : "";
+  }
 }
 function appliquerConfig(c) {
   set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fModeLarg", c.modeLarg || "mesuree"); set("fJante", c.jante ?? ""); set("fTypeJante", c.typeJante || ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
   set("fCarcasse", c.carcasse || "high-perf-tubeless-latex"); set("fVitesse", c.vitesse || "17.5"); set("fRepart", c.repartition || REPART_DEFAUT[c.type] || "road");
   set("fCarcSram", c.carcasseSram || "standard"); set("fMeteo", c.meteo || "sec");
+  majInterface();
 }
 function onglet(nom) {
   document.getElementById("vueCalc").classList.toggle("cache", nom !== "calc");
@@ -714,7 +958,12 @@ document.getElementById("fVitesse").innerHTML = ["14","15.5","17.5","19.5","21.5
 document.getElementById("fRepart").innerHTML = Object.entries(REPARTITIONS).map(([k, v]) => `<option value="${k}">${v.nom}</option>`).join("");
 document.getElementById("fType").addEventListener("change", () => {
   const d = DEFAUTS_TYPE[val("fType")]; remplirLargeurs(); set("fDiam", d.diam); set("fLarg", d.larg); set("fTerrain", d.terrain); set("fRepart", REPART_DEFAUT[val("fType")] || "road");
+  majInterface();
 });
+creerSegments();
+raccourcirSelects();
+["fCarcasse", "fVitesse", "fRepart", "fCarcSram", "fMeteo"].forEach(id => document.getElementById(id).addEventListener("change", majResumeAvances));
+document.getElementById("fLarg").addEventListener("input", majPucesLarg);
 
 appliquerConfig(lire(K.derniere, { type:"route", diam:"622", larg:28, terrain:"route_lisse", poids:80, montage:"tubeless" }));
 afficherHistorique();
