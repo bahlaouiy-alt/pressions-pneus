@@ -420,18 +420,23 @@ function pressionSram(c) {
   if (!jante) { jante = SRAM.janteDefaut[c.type]; hyp.push(`largeur de jante inconnue : ${jante} mm, valeur par défaut de SRAM`); }
   // « Zipp 303 XPLR » est un type de jante à part chez SRAM, avec ou sans chambre à air
   let typeJante = c.typeJante === "XPLR" ? "XPLR" : c.montage === "chambre" ? "tube" : c.typeJante === "TSS" ? "TSS" : "TC";
-  if (typeJante === "XPLR" && c.type !== "gravel") { typeJante = "TSS"; hyp.push("SRAM ne propose « Zipp 303 XPLR » qu'en gravel : « Tubeless sans crochets » retenu"); }
+  // SRAM ne propose la Zipp 303 XPLR qu'en discipline Gravel : on reprend la valeur du site dans cette discipline
+  let discipline = c.type;
+  if (typeJante === "XPLR" && c.type !== "gravel") {
+    if (c.type === "route") { discipline = "gravel"; hyp.push("SRAM ne propose la Zipp 303 XPLR qu'en discipline Gravel : la valeur SRAM est celle du site en « Gravel »"); }
+    else { typeJante = "TSS"; hyp.push("SRAM ne propose « Zipp 303 XPLR » qu'en gravel : « Tubeless sans crochets » retenu"); }
+  }
   if (c.montage === "tubeless" && !c.typeJante) hyp.push("type de jante inconnu : tubeless à crochets retenu");
   if (c.montage === "tubeless" && c.typeJante === "C") hyp.push("jante C non tubeless : calculée comme tubeless à crochets");
   if (c.montage === "chambre" && c.typeJante === "XPLR") hyp.push("chambre à air sur Zipp 303 XPLR : SRAM calcule de la même façon qu'en tubeless (pneu TLR obligatoire en hookless)");
   if (c.montage === "chambre" && c.typeJante === "TSS") hyp.push("SRAM ne propose la chambre à air que sur jante à crochets : calcul « A chambre à air (à crochets) »");
   const terrain = c.meteo === "humide" ? "humide" : "sec";
   let carcasse = c.carcasseSram || "standard";
-  if (!SRAM.carcassesPossibles[c.type].includes(carcasse)) { hyp.push(`SRAM ne propose pas la carcasse « ${SRAM.carcasse[carcasse][0]} » en ${TYPES[c.type].toLowerCase()} : « Standard » retenue`); carcasse = "standard"; }
+  if (!SRAM.carcassesPossibles[discipline].includes(carcasse)) { hyp.push(`SRAM ne propose pas la carcasse « ${SRAM.carcasse[carcasse][0]} » en ${TYPES[discipline].toLowerCase()} : « Standard » retenue`); carcasse = "standard"; }
   if (carcasse.startsWith("gy_") && larg !== SRAM.largeursGoodyear[carcasse])
     return { horsChamp:`SRAM ne propose le pneu ${SRAM.carcasse[carcasse][0]} qu'en ${SRAM.largeursGoodyear[carcasse]} mm (largeur indiquée ${larg} mm).` };
   if (carcasse.startsWith("gy_") && typeJante !== "XPLR") { hyp.push(`avec un pneu ${SRAM.carcasse[carcasse][0]}, SRAM n'accepte que le type de jante « Zipp 303 XPLR » : il est retenu`); typeJante = "XPLR"; }
-  const p = { type:c.type, diam:+c.diam, larg, jante, typeJante, terrain, poids:Math.round(c.poids) };
+  const p = { type:discipline, diam:+c.diam, larg, jante, typeJante, terrain, poids:Math.round(c.poids) };
   const avant = formuleSram(p, "av", carcasse), arriere = formuleSram(p, "ar", carcasse);
   // SRAM refuse d'afficher une valeur si le pneu est hors de la plage compatible avec la jante (route, gravel)
   // Zipp 303 XPLR : SRAM accepte les pneus de 40 à 61 mm, quelle que soit la largeur de jante saisie
@@ -629,8 +634,13 @@ function score(e, c) {
   return { s, ecarts };
 }
 
+// L'utilisateur roule sur des Zipp 303 XPLR (32 mm internes) : une jante de 32 mm est traitée comme une 303 XPLR,
+// sauf si le type « C » (non tubeless) est choisi.
+const JANTE_XPLR = 32;
+const versXplr = (jante, typeJante) => jante === JANTE_XPLR && ["", "TC", "TSS"].includes(typeJante || "") ? "XPLR" : typeJante;
 function config() {
-  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), modeLarg:val("fModeLarg"), jante:val("fJante") === "" ? null : +val("fJante"), typeJante:val("fTypeJante"), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage"), carcasse:val("fCarcasse"), vitesse:val("fVitesse"), repartition:val("fRepart"), carcasseSram:val("fCarcSram"), meteo:val("fMeteo") };
+  const jante = val("fJante") === "" ? null : +val("fJante");
+  return { type:val("fType"), diam:val("fDiam"), larg:+val("fLarg"), modeLarg:val("fModeLarg"), jante, typeJante:versXplr(jante, val("fTypeJante")), terrain:val("fTerrain"), poids:+val("fPoids"), montage:val("fMontage"), carcasse:val("fCarcasse"), vitesse:val("fVitesse"), repartition:val("fRepart"), carcasseSram:val("fCarcSram"), meteo:val("fMeteo") };
 }
 
 function rechercher(sansHistorique) {
@@ -642,7 +652,17 @@ function rechercher(sansHistorique) {
   const zone = document.getElementById("resultat"); zone.classList.remove("cache");
   document.getElementById("resultatVide").classList.add("cache");
   if (!candidats.length) { zone.innerHTML = `<p>Aucune pression dans la base pour le type « ${TYPES[c.type]} ». Ajoute-en une dans l'onglet <b>Base de pressions</b>.</p>`; return; }
-  const m = candidats[0];
+  let m = candidats[0];
+  // Zipp 303 XPLR : la valeur principale est celle du calculateur SRAM pour cette jante, calculée exactement pour ta configuration.
+  const srX = c.typeJante === "XPLR" ? pressionSram(c) : null;
+  if (srX && !srX.horsChamp && !srX.incompatible) {
+    const q = srX.p, v = x => String(x).replace(".", ",");
+    m = { s:0, ecarts:[], xplr:srX, e:{ id:"sram-live", type:c.type, diam:c.diam, larg:q.larg, jante:q.jante, typeJante:"XPLR", terrain:null, poids:q.poids, montage:c.montage,
+      avant:srX.avant, arriere:srX.arriere, plage:false, source:"sram", sourceDetail:"SRAM AXS – jante Zipp 303 XPLR (calcul exact pour ta configuration)", url:URL_SRAM,
+      note:`Réglages SRAM : discipline « ${SRAM.discipline[q.type][0]} », terrain « ${SRAM.terrain[q.terrain][0]} », poids cycliste + vélo ${q.poids} kg, carcasse « ${SRAM.carcasse[srX.carcasse][0]} », `
+        + `largeur indiquée ${q.larg} mm, ${srX.nomDiam}, type de jante « Zipp 303 XPLR », largeur interne ${q.jante} mm ; SRAM affiche ${v(arrondiSram(srX.avant))} / ${v(arrondiSram(srX.arriere))} bar.`
+        + (srX.hyp.length ? ` Hypothèses : ${srX.hyp.join(" ; ")}.` : "") } };
+  }
   const tss = estTSS(c.typeJante);
   const plafonne = tss && Math.max(m.e.avant ?? 0, m.e.arriere) > PMAX_TSS;
   const affiche = plafonne ? { ...m.e, avant: m.e.avant == null ? null : Math.min(m.e.avant, PMAX_TSS), arriere: Math.min(m.e.arriere, PMAX_TSS) } : m.e;
@@ -654,6 +674,7 @@ function rechercher(sansHistorique) {
       avec les coefficients du <a href="${URL_SILCA}" target="_blank" rel="noopener">calculateur SILCA</a>.</p>` : "",
     blocVerifSilca(m, c),
     m.e.source === "silca" && !m.adj && !paramsSilca(m.e) ? `<p class="mut">Cette valeur SILCA n'a pas de réglages connus (carcasse, vitesse, répartition) : elle n'est pas ajustée.</p>` : "",
+    m.xplr ? `<p class="mut">🛞 Jante de ${c.jante ?? JANTE_XPLR} mm traitée comme ta Zipp 303 XPLR : la valeur affichée est celle du <a href="${URL_SRAM}" target="_blank" rel="noopener">calculateur SRAM</a> pour cette jante. La comparaison avec SILCA est plus bas.</p>` : "",
     m.e.source !== "silca" ? `<p class="mut">La carcasse SILCA, la vitesse et la répartition ne s'appliquent qu'aux valeurs SILCA ; cette valeur vient d'une autre source.</p>` : "",
     c.montage === "chambre" && c.carcasse !== "mid-range-butyl" && m.e.source === "silca" ? `<p class="mut">SILCA traite une chambre latex comme du tubeless. Avec une chambre butyle, SILCA ne propose que « Milieu de gamme, chambre butyle ».</p>` : "",
     blocJante(c),
@@ -662,7 +683,7 @@ function rechercher(sansHistorique) {
   ].join("");
   zone.innerHTML = `
     <div class="res-tete"><h2>Pression conseillée</h2>
-      <span class="etat ${m.ecarts.length ? "proche" : "exact"}">${m.ecarts.length ? "Valeur la plus proche" : "Correspondance exacte"}</span></div>
+      <span class="etat ${m.ecarts.length ? "proche" : "exact"}">${m.xplr ? "Valeur SRAM exacte" : m.ecarts.length ? "Valeur la plus proche" : "Correspondance exacte"}</span></div>
     ${blocPression(affiche)}
     <p class="res-source">${badge(m.e)} <span>${esc(m.e.sourceDetail || "")}</span> ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
     ${plafonne ? `<p class="alerte danger"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
@@ -672,8 +693,8 @@ function rechercher(sansHistorique) {
     ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="ecarts">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
     <details class="plus"><summary>Détails de la valeur, jante et hypothèses</summary><div class="corps">${details}</div></details>
     ${blocComparaison(c, candidats)}
-    ${candidats.length > 1 ? `<div class="res-bloc"><h3>Autres valeurs proches</h3><table class="alt cartes"><tr class="entete"><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
-      ${candidats.slice(1, 5).map(x => `<tr><td data-l="Avant">${fmt(x.e.avant)}</td><td data-l="Arrière">${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td data-l="Largeur">${x.e.larg ?? "—"}</td><td data-l="Terrain" class="plein">${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td data-l="Poids">${x.e.poids ?? "—"}</td><td class="plein">${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table></div>` : ""}
+    ${candidats.length > (m.xplr ? 0 : 1) ? `<div class="res-bloc"><h3>Autres valeurs proches</h3><table class="alt cartes"><tr class="entete"><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
+      ${candidats.slice(m.xplr ? 0 : 1, m.xplr ? 4 : 5).map(x => `<tr><td data-l="Avant">${fmt(x.e.avant)}</td><td data-l="Arrière">${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td data-l="Largeur">${x.e.larg ?? "—"}</td><td data-l="Terrain" class="plein">${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td data-l="Poids">${x.e.poids ?? "—"}</td><td class="plein">${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table></div>` : ""}
     <p class="note" style="margin-top:16px">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
   if (!sansHistorique) ajouterHistorique(c, affiche);
 }
@@ -744,6 +765,12 @@ function blocTypeJante(c) {
 }
 
 function blocCompat(c) {
+  if (c.typeJante === "XPLR") {
+    const ln = Math.round(largeurNominale(c)), ok = ln >= 40 && ln <= 61;
+    return `<p class="${ok ? "mut" : "ecarts"}">${ok ? "✅" : "⚠️"} Zipp 303 XPLR : SRAM (Zipp) accepte les pneus de <b>40 à 61 mm</b> sur cette jante.
+      ${ok ? `Ton pneu (${ln} mm nominal) est dans la plage.` : `<b>Ton pneu (${ln} mm nominal) est hors de la plage.</b>`}
+      <a href="${URL_SRAM}" target="_blank" rel="noopener">Calculateur SRAM</a></p>`;
+  }
   if (!c.jante) return "";
   const l = limitesEtrto(c.jante);
   if (!l) return `<p class="mut">Jante de ${c.jante} mm : hors du tableau ETRTO intégré à l'appli, vérifie la compatibilité auprès du fabricant.</p>`;
@@ -773,8 +800,8 @@ function blocPression(e0) {
   const u = `<span class="u">bar</span>`;
   if (e.plage) return `<div class="pressions"><div class="pression seule"><div class="cote">Plage avant et arrière</div><div class="val">${fmtN(e.avant)} – ${fmtN(e.arriere)} ${u}</div><div class="psi">${Math.round(e.avant*PSI)} – ${Math.round(e.arriere*PSI)} psi</div></div></div>`;
   return `<div class="pressions">
-    <div class="pression"><div class="cote">Avant</div>${e.avant == null ? `<div class="val">—</div><div class="psi">pneu spécifique arrière</div>` : `<div class="val">${fmtN(e.avant)} ${u}</div><div class="psi">${e.psiAv ?? (e.avant*PSI).toFixed(1)} psi</div>`}</div>
-    <div class="pression"><div class="cote">Arrière</div><div class="val">${fmtN(e.arriere)} ${u}</div><div class="psi">${e.psiAr ?? (e.arriere*PSI).toFixed(1)} psi</div></div></div>`;
+    <div class="pression"><div class="cote">Avant</div>${e.avant == null ? `<div class="val">—</div><div class="psi">pneu spécifique arrière</div>` : `<div class="val">${fmtN(e.avant)} ${u}</div><div class="psi">${String(e.psiAv ?? (e.avant*PSI).toFixed(1)).replace(".", ",")} psi</div>`}</div>
+    <div class="pression"><div class="cote">Arrière</div><div class="val">${fmtN(e.arriere)} ${u}</div><div class="psi">${String(e.psiAr ?? (e.arriere*PSI).toFixed(1)).replace(".", ",")} psi</div></div></div>`;
 }
 
 /* ============================================================
@@ -875,7 +902,7 @@ const val = id => document.getElementById(id).value;
 const set = (id, v) => { document.getElementById(id).value = v; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const fmtN = x => x == null ? "—" : Number(x).toFixed(2).replace(".", ",");
-const fmt = x => x == null ? "—" : `${fmtN(x)} bar<br><span class="note">${(x*PSI).toFixed(1)} psi</span>`;
+const fmt = x => x == null ? "—" : `${fmtN(x)} bar<br><span class="note">${(x*PSI).toFixed(1).replace(".", ",")} psi</span>`;
 const badge = e => { const [t, c] = SOURCES[e.source] || SOURCES.autre; return `<span class="badge ${c}">${t}</span>`; };
 const options = (obj, vide) => (vide ? `<option value="">${vide}</option>` : "") + Object.entries(obj).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 
@@ -933,7 +960,7 @@ function majAidesSelects() {
   }
 }
 function appliquerConfig(c) {
-  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fModeLarg", c.modeLarg || "mesuree"); set("fJante", c.jante ?? ""); set("fTypeJante", c.typeJante || ""); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
+  set("fType", c.type); remplirLargeurs(); set("fDiam", c.diam); set("fLarg", c.larg); set("fModeLarg", c.modeLarg || "mesuree"); set("fJante", c.jante ?? ""); set("fTypeJante", versXplr(c.jante ?? null, c.typeJante || "")); set("fTerrain", c.terrain); set("fPoids", c.poids); set("fMontage", c.montage);
   set("fCarcasse", c.carcasse || "high-perf-tubeless-latex"); set("fVitesse", c.vitesse || "17.5"); set("fRepart", c.repartition || REPART_DEFAUT[c.type] || "road");
   set("fCarcSram", c.carcasseSram || "standard"); set("fMeteo", c.meteo || "sec");
   majInterface();
@@ -964,6 +991,10 @@ creerSegments();
 raccourcirSelects();
 ["fCarcasse", "fVitesse", "fRepart", "fCarcSram", "fMeteo"].forEach(id => document.getElementById(id).addEventListener("change", majResumeAvances));
 document.getElementById("fLarg").addEventListener("input", majPucesLarg);
+document.getElementById("fJante").addEventListener("input", () => {
+  const j = val("fJante") === "" ? null : +val("fJante"), t = versXplr(j, val("fTypeJante"));
+  if (t !== val("fTypeJante")) { set("fTypeJante", t); majInterface(); }
+});
 
 appliquerConfig(lire(K.derniere, { type:"route", diam:"622", larg:28, terrain:"route_lisse", poids:80, montage:"tubeless" }));
 afficherHistorique();
