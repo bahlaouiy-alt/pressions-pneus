@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pressions pneus vélo</title>
+<meta name="claude:search" content="Calculateur de pression de pneus vélo (route, gravel, VTT, ville, VAE). On indique le vélo, la jante, le pneu, le poids et le terrain, et la page donne les pressions avant et arrière avec leur source : marques, SILCA ou SRAM. Garde la dernière configuration, les 10 dernières recherches et une base de pressions modifiable. Autre nom : tire pressure calculator.">
 <meta name="theme-color" content="#1d2330">
 <meta name="apple-mobile-web-app-title" content="Pressions">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6feb'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%231d2330' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%231d2330' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Ccircle cx='32' cy='32' r='19.6' fill='none' stroke='%23e8ecf3' stroke-width='2'/%3E%3Cg stroke='%23e8ecf3' stroke-width='1.3'%3E%3Cline x1='45.50' y1='32.00' x2='51.00' y2='32.00'/%3E%3Cline x1='43.69' y1='38.75' x2='48.45' y2='41.50'/%3E%3Cline x1='38.75' y1='43.69' x2='41.50' y2='48.45'/%3E%3Cline x1='32.00' y1='45.50' x2='32.00' y2='51.00'/%3E%3Cline x1='25.25' y1='43.69' x2='22.50' y2='48.45'/%3E%3Cline x1='20.31' y1='38.75' x2='15.55' y2='41.50'/%3E%3Cline x1='18.50' y1='32.00' x2='13.00' y2='32.00'/%3E%3Cline x1='20.31' y1='25.25' x2='15.55' y2='22.50'/%3E%3Cline x1='25.25' y1='20.31' x2='22.50' y2='15.55'/%3E%3Cline x1='32.00' y1='18.50' x2='32.00' y2='13.00'/%3E%3Cline x1='38.75' y1='20.31' x2='41.50' y2='15.55'/%3E%3Cline x1='43.69' y1='25.25' x2='48.45' y2='22.50'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='13' fill='%23fff' stroke='%231d2330' stroke-width='2'/%3E%3Cpath d='M25.28 38.72A9.5 9.5 0 0 1 23.07 28.75' fill='none' stroke='%23e5484d' stroke-width='3'/%3E%3Cpath d='M23.07 28.75A9.5 9.5 0 0 1 40.93 28.75' fill='none' stroke='%232fbf71' stroke-width='3'/%3E%3Cpath d='M40.93 28.75A9.5 9.5 0 0 1 38.72 38.72' fill='none' stroke='%23f5a524' stroke-width='3'/%3E%3Cline x1='32' y1='32' x2='36.50' y2='24.21' stroke='%231d2330' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='2.4' fill='%231d2330'/%3E%3C/svg%3E">
@@ -16,15 +17,19 @@
     --bd:#e2e7ef; --champ:#f8fafc; --ombre:0 1px 2px rgba(15,23,42,.05), 0 6px 20px rgba(15,23,42,.06); --r:16px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
+    :root:not([data-theme="light"]) { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
       --ok:#4ad08a; --warn:#f5b66b; --warn-fond:#2a2012; --warn-bd:#5a4120; --dang:#ff8a80; --dang-fond:#2e1517; --dang-bd:#5e2a2c;
       --bd:#25304a; --champ:#0f172a; --ombre:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); }
+    :root:not([data-theme="light"]) .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
+    :root:not([data-theme="light"]) .seg button.actif { background:var(--acc-doux); }
+    :root:not([data-theme="light"]) .etat.exact { background:#123524; color:#4ad08a; }
   }
-  @media (prefers-color-scheme: dark) {
-    .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
-    .seg button.actif { background:var(--acc-doux); }
-    .etat.exact { background:#123524; color:#4ad08a; }
-  }
+  :root[data-theme="dark"] { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
+      --ok:#4ad08a; --warn:#f5b66b; --warn-fond:#2a2012; --warn-bd:#5a4120; --dang:#ff8a80; --dang-fond:#2e1517; --dang-bd:#5e2a2c;
+      --bd:#25304a; --champ:#0f172a; --ombre:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); }
+  :root[data-theme="dark"] .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
+  :root[data-theme="dark"] .seg button.actif { background:var(--acc-doux); }
+  :root[data-theme="dark"] .etat.exact { background:#123524; color:#4ad08a; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
@@ -182,6 +187,13 @@
     .hist-item { grid-template-columns:1fr; } .hist-p { grid-row:auto; grid-column:1; text-align:left; margin-top:4px; } .hist-p small { display:inline; margin-left:6px; }
   }
   .pied { text-align:center; color:var(--mut); font-size:.78rem; padding:8px 0 28px; }
+
+  /* Messages et confirmations */
+  dialog { border:1px solid var(--bd); border-radius:var(--r); background:var(--card); color:var(--txt); padding:20px; width:min(440px, calc(100vw - 32px)); box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background:rgba(10,15,28,.55); }
+  dialog p { margin:0 0 12px; }
+  dialog .ligne { justify-content:flex-end; margin-top:16px; }
+  dialog .ligne button { min-height:44px; padding:10px 18px; }
 </style>
 </head>
 <body>
@@ -299,17 +311,23 @@
       <h3>Base (<span id="nbEntrees">0</span> pressions)</h3>
       <div class="ligne">
         <select id="filtreType" onchange="afficherBase()" style="width:auto"></select>
-        <button class="sec" onclick="exporter()">Exporter (JSON)</button>
+        <button class="sec" onclick="exporter()">Exporter</button>
         <button class="sec" onclick="document.getElementById('fichierImport').click()">Importer</button>
         <input type="file" id="fichierImport" accept=".json" class="cache" onchange="importer(event)">
         <button class="dang" onclick="reinitialiser()">Réinitialiser</button>
       </div>
     </div>
+    <p class="mut" style="margin:0 0 12px">L'export contient la base, ta dernière configuration et ton historique. Importe-le pour les retrouver ailleurs, par exemple entre le site et l'artefact Claude.</p>
     <div style="overflow-x:auto"><table id="tableBase"></table></div>
   </div>
 </section>
 <p class="pied">Valeurs indicatives : points de départ à ajuster. Ne dépasse jamais la pression maximale du pneu et de la jante.</p>
 </main>
+
+<dialog id="boite"><form method="dialog">
+  <p id="boiteTexte"></p>
+  <div class="ligne"><button class="sec" id="boiteNon" value="non">Annuler</button><button class="prim" id="boiteOui" value="oui">OK</button></div>
+</form></dialog>
 
 <script>
 /* ============================================================
@@ -584,8 +602,15 @@ const BASE_SRAM = [{"id":"sram-calc-r-34-120-j23-TC","type":"route","diam":"622"
    STOCKAGE LOCAL
    ============================================================ */
 const K = { base:"pp_base", version:"pp_version", supprimes:"pp_supprimes", derniere:"pp_derniere", hist:"pp_historique" };
-const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const ecrire = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const memoire = {}; // copie de secours si le navigateur refuse le stockage local
+const lire = (k, d) => { let v = memoire[k]; try { v = localStorage.getItem(k) ?? v; } catch {} try { return v ? JSON.parse(v) : d; } catch { return d; } };
+// suivi = false : écriture technique (démarrage), pas une modification de l'utilisateur à sauvegarder dans son compte
+function ecrire(k, v, suivi = true) {
+  const j = JSON.stringify(v), change = JSON.stringify(lire(k, null)) !== j;
+  memoire[k] = j;
+  try { localStorage.setItem(k, j); } catch {}
+  if (suivi && change) signalerModif();
+}
 
 // Les relevés SILCA « Worn Pavement » étaient classés « route dégradée », comme « Poor Pavement » : on les sépare.
 function corrigerTerrainSilca(e) {
@@ -605,7 +630,7 @@ function chargerBase() {
   const precis = new Map(init.filter(e => e.id.startsWith("silca-calc")).map(e => [e.id, e]));
   base.forEach(e => { const q = precis.get(e.id); if (q) { e.avant = q.avant; e.arriere = q.arriere; } });
   base.forEach(corrigerTerrainSilca);
-  ecrire(K.base, base); ecrire(K.version, VERSION_BASE);
+  ecrire(K.base, base, false); ecrire(K.version, VERSION_BASE, false);
   return base;
 }
 let BASE = chargerBase();
@@ -645,7 +670,7 @@ function config() {
 
 function rechercher(sansHistorique) {
   const c = config();
-  if (!c.larg || !c.poids) { alert("Indique la largeur du pneu et le poids."); return; }
+  if (!c.larg || !c.poids) { informer("Indique la largeur du pneu et le poids."); return; }
   ecrire(K.derniere, c);
   const candidats = BASE.filter(e => e.type === c.type).map(e => ({ e, ...score(e, c) })).sort((a, b) => a.s - b.s)
     .map(x => { const a = ajusterSilca(x.e, c); return a ? { ...x, e:a.e, adj:a } : x; });
@@ -829,7 +854,7 @@ function afficherHistorique() {
   }).join("") : `<li class="mut">Aucune recherche pour l'instant.</li>`;
 }
 function rejouer(i) { const x = lire(K.hist, [])[i]; if (!x) return; appliquerConfig(x.config); rechercher(true); }
-function viderHistorique() { if (confirm("Vider l'historique ?")) { ecrire(K.hist, []); afficherHistorique(); } }
+async function viderHistorique() { if (await demander("Vider l'historique ?", "Vider")) { ecrire(K.hist, []); afficherHistorique(); } }
 
 /* ============================================================
    ÉDITION DE LA BASE
@@ -854,8 +879,8 @@ function editer(id) {
 function enregistrerEntree() {
   const conv = x => val("eUnite") === "psi" ? Math.round(x / PSI * 100) / 100 : x;
   const av = parseFloat(val("eAvant")), ar = parseFloat(val("eArriere"));
-  if (isNaN(ar)) { alert("Indique au moins la pression arrière (ou le max si plage)."); return; }
-  if (!val("eSourceDetail").trim()) { alert("Indique le détail de la source (ex. Schwalbe, SILCA, mon essai)."); return; }
+  if (isNaN(ar)) { informer("Indique au moins la pression arrière (ou le max si plage)."); return; }
+  if (!val("eSourceDetail").trim()) { informer("Indique le détail de la source (ex. Schwalbe, SILCA, mon essai)."); return; }
   const num = id => val(id) === "" ? null : +val(id);
   const e = { id: val("eId") || "u-" + Date.now(), type:val("eType"), diam:val("eDiam") || null, larg:num("eLarg"), jante:num("eJante"), terrain:val("eTerrain") || null,
     poids:num("ePoids"), montage:val("eMontage") || null, avant:isNaN(av) ? null : conv(av), arriere:conv(ar), plage:val("ePlage") === "1",
@@ -864,8 +889,8 @@ function enregistrerEntree() {
   if (i >= 0) BASE[i] = { ...BASE[i], ...e }; else BASE.unshift(e); // garde les champs non éditables (type de jante, réglages SILCA)
   ecrire(K.base, BASE); viderForm(); afficherBase();
 }
-function supprimer(id) {
-  if (!confirm("Supprimer cette pression ?")) return;
+async function supprimer(id) {
+  if (!await demander("Supprimer cette pression ?", "Supprimer")) return;
   BASE = BASE.filter(e => e.id !== id); ecrire(K.base, BASE);
   const sup = lire(K.supprimes, []); sup.push(id); ecrire(K.supprimes, sup); afficherBase();
 }
@@ -874,25 +899,86 @@ function viderForm() {
   set("eDiam", "622"); set("eTerrain", ""); set("eMontage", ""); set("ePlage", "0"); set("eUnite", "bar"); set("eSource", "marque");
   document.getElementById("titreForm").textContent = "Ajouter une pression";
 }
-function reinitialiser() {
-  if (!confirm("Remettre la base initiale ? Tes ajouts et modifications seront perdus (exporte-les d'abord si besoin).")) return;
+async function reinitialiser() {
+  if (!await demander("Remettre la base initiale ? Tes ajouts et modifications seront perdus (exporte-les d'abord si besoin).", "Remettre à zéro")) return;
   BASE = construireBaseInitiale(); ecrire(K.base, BASE); ecrire(K.supprimes, []); afficherBase();
 }
-function exporter() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(BASE, null, 2)], { type:"application/json" }));
-  a.download = "base-pressions-pneus.json"; a.click();
+/* Données personnelles : ce qui diffère de la base initiale, plus la dernière configuration et l'historique. */
+function etatPerso() {
+  const init = new Map(construireBaseInitiale().map(e => { corrigerTerrainSilca(e); return [e.id, JSON.stringify(e)]; }));
+  return { ajouts:BASE.filter(e => init.get(e.id) !== JSON.stringify(e)), supprimes:lire(K.supprimes, []), derniere:lire(K.derniere, null), historique:lire(K.hist, []) };
 }
-function importer(ev) {
+function appliquerPerso(p, garderSaisie) {
+  const sup = new Set(p.supprimes || []), ajouts = new Map((p.ajouts || []).filter(e => !sup.has(e.id)).map(e => [e.id, e]));
+  const init = construireBaseInitiale().filter(e => !sup.has(e.id)).map(e => { const q = ajouts.get(e.id); ajouts.delete(e.id); return q || e; });
+  ecrire(K.base, [...ajouts.values(), ...init]); ecrire(K.supprimes, [...sup]);
+  if (p.derniere) ecrire(K.derniere, p.derniere);
+  ecrire(K.hist, (p.historique || []).slice(0, 10));
+  BASE = chargerBase();
+  afficherBase(); afficherHistorique();
+  if (p.derniere && !garderSaisie) { appliquerConfig(p.derniere); rechercher(true); }
+}
+async function exporter() {
+  const nom = "pressions-pneus.json", texte = JSON.stringify({ format:"pressions-pneus", date:new Date().toISOString(), perso:etatPerso(), base:BASE }, null, 1);
+  try {
+    if (DANS_CLAUDE) {
+      const d = await window.claude.use("downloads");
+      if (d) await d.save({ filename:nom, data:texte }); else informer("L'export n'est pas disponible ici. Ouvre l'appli dans un navigateur.");
+      return;
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texte], { type:"application/json" })); a.download = nom; a.click();
+  } catch (e) { if (e?.code !== "declined") informer("L'export a échoué. Réessaie."); }
+}
+async function importer(ev) {
   const f = ev.target.files[0]; if (!f) return;
-  f.text().then(t => {
-    try {
-      const data = JSON.parse(t); if (!Array.isArray(data)) throw 0;
-      if (!confirm(`Remplacer la base actuelle par les ${data.length} pressions du fichier ?`)) return;
-      BASE = data; ecrire(K.base, BASE); afficherBase();
-    } catch { alert("Fichier invalide."); }
-  });
   ev.target.value = "";
+  let data; try { data = JSON.parse(await f.text()); } catch {}
+  if (data?.format === "pressions-pneus" && data.perso) {
+    if (await demander("Remplacer ta base, ta dernière configuration et ton historique par ceux du fichier ?", "Remplacer")) appliquerPerso(data.perso);
+  } else if (Array.isArray(data)) { // ancien format : la base seule
+    if (!await demander(`Remplacer la base actuelle par les ${data.length} pressions du fichier ?`, "Remplacer")) return;
+    const ajouts = data.map((e, i) => e.id ? e : { ...e, id:`u-${Date.now()}-${i}` }), ids = new Set(ajouts.map(e => e.id));
+    appliquerPerso({ ajouts, supprimes:construireBaseInitiale().map(e => e.id).filter(id => !ids.has(id)), historique:lire(K.hist, []) });
+  } else informer("Fichier invalide.");
+}
+
+/* ============================================================
+   SAUVEGARDE DANS LE COMPTE CLAUDE (seulement quand la page est ouverte comme artefact)
+   ============================================================ */
+const DANS_CLAUDE = !!window.claude?.use;
+const K_SALE = "pp_a_sauver"; // vrai tant qu'une modification locale n'est pas dans le compte
+let docCompte = null, minuterieCompte = null;
+function signalerModif() {
+  if (!DANS_CLAUDE) return;
+  ecrire(K_SALE, true, false);
+  clearTimeout(minuterieCompte); minuterieCompte = setTimeout(sauverCompte, 800);
+}
+async function sauverCompte() {
+  if (!docCompte || !lire(K_SALE, false)) return;
+  const json = JSON.stringify(etatPerso());
+  try { await docCompte.set({ json }); if (JSON.stringify(etatPerso()) === json) ecrire(K_SALE, false, false); else signalerModif(); } catch {} // en cas d'échec : nouvel essai à la prochaine modification ou ouverture
+}
+// Les deux côtés ont changé : on garde les ajouts et l'historique des deux, et les suppressions de chacun.
+function fusionner(local, compte) {
+  const parId = new Map([...compte.ajouts, ...local.ajouts].map(e => [e.id, e])), vus = new Set();
+  return { ajouts:[...parId.values()], supprimes:[...new Set([...compte.supprimes, ...local.supprimes])], derniere:local.derniere || compte.derniere,
+    historique:[...local.historique, ...compte.historique].sort((a, b) => b.date.localeCompare(a.date)).filter(x => { const c = JSON.stringify(x.config); return !vus.has(c) && vus.add(c); }).slice(0, 10) };
+}
+async function relierCompte() {
+  if (!DANS_CLAUDE) return;
+  const saisie = JSON.stringify(config()); // si tu remplis le formulaire pendant le chargement, ta saisie est conservée
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const id = db && user && await user.id(); if (!id) return;
+    const doc = db.collection("data/users/" + id).doc("pressions"), snap = await doc.get();
+    if (!snap.exists && snap.metadata?.fromCache) return; // réponse incertaine : ne rien écraser
+    if (snap.exists) {
+      const compte = JSON.parse(snap.data().json), modifie = lire(K_SALE, false);
+      appliquerPerso(modifie ? fusionner(etatPerso(), compte) : compte, JSON.stringify(config()) !== saisie);
+      if (!modifie) { clearTimeout(minuterieCompte); ecrire(K_SALE, false, false); }
+    } else if (JSON.stringify(etatPerso()) !== JSON.stringify({ ajouts:[], supprimes:[], derniere:null, historique:[] })) ecrire(K_SALE, true, false);
+    docCompte = doc; sauverCompte();
+  } catch {}
 }
 
 /* ============================================================
@@ -905,6 +991,17 @@ const fmtN = x => x == null ? "—" : Number(x).toFixed(2).replace(".", ",");
 const fmt = x => x == null ? "—" : `${fmtN(x)} bar<br><span class="note">${(x*PSI).toFixed(1).replace(".", ",")} psi</span>`;
 const badge = e => { const [t, c] = SOURCES[e.source] || SOURCES.autre; return `<span class="badge ${c}">${t}</span>`; };
 const options = (obj, vide) => (vide ? `<option value="">${vide}</option>` : "") + Object.entries(obj).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+
+/* Messages et confirmations dans la page */
+function demander(texte, oui, sansAnnuler) {
+  const b = document.getElementById("boite");
+  document.getElementById("boiteTexte").textContent = texte;
+  document.getElementById("boiteOui").textContent = oui;
+  document.getElementById("boiteNon").classList.toggle("cache", !!sansAnnuler);
+  b.returnValue = ""; b.showModal();
+  return new Promise(ok => b.addEventListener("close", () => ok(b.returnValue === "oui"), { once:true }));
+}
+const informer = texte => demander(texte, "OK", true);
 
 function remplirLargeurs() {
   const l = LARGEURS[val("fType")] || [];
@@ -1000,6 +1097,16 @@ appliquerConfig(lire(K.derniere, { type:"route", diam:"622", larg:28, terrain:"r
 afficherHistorique();
 viderForm();
 if (lire(K.derniere, null)) rechercher(true);
+relierCompte();
+
+// Artefact : garder la saisie en cours quand une nouvelle version de la page se charge
+const champsEdition = [...document.querySelectorAll("#vueBase input[id^=e], #vueBase select[id^=e]")];
+window.claude?.hot?.snapshot?.(() => ({ config:config(), edition:champsEdition.map(x => [x.id, x.value]), base:!document.getElementById("vueBase").classList.contains("cache") }));
+window.claude?.hot?.ready?.(d => {
+  if (!d?.config) return;
+  appliquerConfig(d.config); d.edition.forEach(([id, v]) => document.getElementById(id) && set(id, v));
+  if (d.base) onglet("base");
+});
 </script>
 </body>
 </html>
