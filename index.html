@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pressions pneus vélo</title>
+<meta name="claude:search" content="Calculateur de pression de pneus vélo (route, gravel, VTT, ville, VAE). On indique le vélo, la jante, le pneu, le poids et le terrain, et la page donne les pressions avant et arrière avec leur source : marques, SILCA ou SRAM, et la pression maximale autorisée par le fabricant de la jante (tableaux Mavic, Zipp 303 XPLR). Garde la dernière configuration, les 10 dernières recherches et une base de pressions modifiable. Autre nom : tire pressure calculator.">
 <meta name="theme-color" content="#1d2330">
 <meta name="apple-mobile-web-app-title" content="Pressions">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6feb'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%231d2330' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%231d2330' stroke-width='1.6' stroke-dasharray='2.2 2.4'/%3E%3Ccircle cx='32' cy='32' r='19.6' fill='none' stroke='%23e8ecf3' stroke-width='2'/%3E%3Cg stroke='%23e8ecf3' stroke-width='1.3'%3E%3Cline x1='45.50' y1='32.00' x2='51.00' y2='32.00'/%3E%3Cline x1='43.69' y1='38.75' x2='48.45' y2='41.50'/%3E%3Cline x1='38.75' y1='43.69' x2='41.50' y2='48.45'/%3E%3Cline x1='32.00' y1='45.50' x2='32.00' y2='51.00'/%3E%3Cline x1='25.25' y1='43.69' x2='22.50' y2='48.45'/%3E%3Cline x1='20.31' y1='38.75' x2='15.55' y2='41.50'/%3E%3Cline x1='18.50' y1='32.00' x2='13.00' y2='32.00'/%3E%3Cline x1='20.31' y1='25.25' x2='15.55' y2='22.50'/%3E%3Cline x1='25.25' y1='20.31' x2='22.50' y2='15.55'/%3E%3Cline x1='32.00' y1='18.50' x2='32.00' y2='13.00'/%3E%3Cline x1='38.75' y1='20.31' x2='41.50' y2='15.55'/%3E%3Cline x1='43.69' y1='25.25' x2='48.45' y2='22.50'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='13' fill='%23fff' stroke='%231d2330' stroke-width='2'/%3E%3Cpath d='M25.28 38.72A9.5 9.5 0 0 1 23.07 28.75' fill='none' stroke='%23e5484d' stroke-width='3'/%3E%3Cpath d='M23.07 28.75A9.5 9.5 0 0 1 40.93 28.75' fill='none' stroke='%232fbf71' stroke-width='3'/%3E%3Cpath d='M40.93 28.75A9.5 9.5 0 0 1 38.72 38.72' fill='none' stroke='%23f5a524' stroke-width='3'/%3E%3Cline x1='32' y1='32' x2='36.50' y2='24.21' stroke='%231d2330' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='2.4' fill='%231d2330'/%3E%3C/svg%3E">
@@ -16,15 +17,19 @@
     --bd:#e2e7ef; --champ:#f8fafc; --ombre:0 1px 2px rgba(15,23,42,.05), 0 6px 20px rgba(15,23,42,.06); --r:16px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
+    :root:not([data-theme="light"]) { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
       --ok:#4ad08a; --warn:#f5b66b; --warn-fond:#2a2012; --warn-bd:#5a4120; --dang:#ff8a80; --dang-fond:#2e1517; --dang-bd:#5e2a2c;
       --bd:#25304a; --champ:#0f172a; --ombre:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); }
+    :root:not([data-theme="light"]) .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
+    :root:not([data-theme="light"]) .seg button.actif { background:var(--acc-doux); }
+    :root:not([data-theme="light"]) .etat.exact { background:#123524; color:#4ad08a; }
   }
-  @media (prefers-color-scheme: dark) {
-    .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
-    .seg button.actif { background:var(--acc-doux); }
-    .etat.exact { background:#123524; color:#4ad08a; }
-  }
+  :root[data-theme="dark"] { --bg:#0b1120; --card:#131b2e; --txt:#e6eaf2; --mut:#9aa5b8; --acc:#4c8dff; --acc-f:#79a9ff; --acc-doux:#18284a;
+      --ok:#4ad08a; --warn:#f5b66b; --warn-fond:#2a2012; --warn-bd:#5a4120; --dang:#ff8a80; --dang-fond:#2e1517; --dang-bd:#5e2a2c;
+      --bd:#25304a; --champ:#0f172a; --ombre:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); }
+  :root[data-theme="dark"] .pression + .pression { background:linear-gradient(140deg,#33415f 0%,#1e293b 100%); border:1px solid #3a4866; }
+  :root[data-theme="dark"] .seg button.actif { background:var(--acc-doux); }
+  :root[data-theme="dark"] .etat.exact { background:#123524; color:#4ad08a; }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.45; }
@@ -126,6 +131,17 @@
   .ecarts { color:var(--warn); }
   .alerte.ecarts, p.ecarts { background:var(--warn-fond); border:1px solid var(--warn-bd); border-radius:12px; padding:10px 12px; font-size:.9rem; }
   .alerte.danger { background:var(--dang-fond); border:1px solid var(--dang-bd); color:var(--dang); }
+  /* Pression maximale du constructeur : une limite, présentée à part des pressions conseillées */
+  .limite { border:1px solid var(--bd); border-left:4px solid var(--ok); border-radius:12px; padding:12px 14px; margin:0 0 14px; background:var(--champ); }
+  .limite.pres { border-left-color:var(--warn); } .limite.atteinte { border-left-color:var(--dang); } .limite.sans { border-left-color:var(--bd); }
+  .limite .lim-tete { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; font-weight:700; font-size:.92rem; }
+  .limite .lim-val { font-size:1.25rem; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .limite .lim-val small { font-size:.8rem; font-weight:500; color:var(--mut); margin-left:4px; }
+  .limite p { margin:6px 0 0; font-size:.84rem; color:var(--mut); }
+  .limite p b { color:var(--txt); } .limite p.note { font-size:.78rem; }
+  .limite summary { cursor:pointer; margin-top:6px; font-size:.8rem; font-weight:600; color:var(--mut); }
+  .depasse { color:var(--dang); font-size:.78rem; font-weight:700; white-space:nowrap; }
+  tr.max-ligne td { border-top:2px solid var(--dang-bd); }
   .res-bloc { border-top:1px solid var(--bd); margin-top:18px; padding-top:16px; }
   .res-bloc h3 { margin:0 0 10px; font-size:1rem; }
   details.plus { margin-top:14px; border:1px solid var(--bd); border-radius:12px; background:var(--champ); }
@@ -137,6 +153,7 @@
   .b-marque { background:#e0f2e9; color:#0a7d3b; }
   .b-silca { background:#ece8ff; color:#4b2bb8; }
   .b-sram { background:#ffe3e6; color:#b0122c; }
+  .b-mavic { background:#ffe14d; color:#1a1a1a; }
   .b-autre { background:#fff1e0; color:#9a4a07; }
   .b-perso { background:#e6f0ff; color:#1f6feb; }
   .mut { color:var(--mut); font-size:.88rem; }
@@ -162,6 +179,17 @@
     table.cartes td:empty { display:none; }
   }
 
+  /* Tableau des pressions maximales */
+  .max-choix { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:12px; }
+  .max-cadre { overflow:auto; max-height:440px; border:1px solid var(--bd); border-radius:12px; }
+  table.max { font-variant-numeric:tabular-nums; border-collapse:separate; border-spacing:0; }
+  table.max th, table.max td { text-align:center; padding:7px 9px; white-space:nowrap; text-transform:none; letter-spacing:0; }
+  table.max thead th { position:sticky; top:0; background:var(--card); z-index:1; }
+  table.max tbody th { position:sticky; left:0; background:var(--card); }
+  table.max thead th:first-child { left:0; z-index:2; }
+  table.max td.vide-max { color:var(--mut); opacity:.5; }
+  table.max td.moi { background:var(--acc); color:#fff; font-weight:800; border-radius:6px; }
+
   /* Historique */
   .hist { list-style:none; padding:0; margin:0 0 12px; display:grid; gap:8px; }
   .hist-item { width:100%; text-align:left; display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; background:var(--champ); border:1px solid var(--bd);
@@ -182,6 +210,13 @@
     .hist-item { grid-template-columns:1fr; } .hist-p { grid-row:auto; grid-column:1; text-align:left; margin-top:4px; } .hist-p small { display:inline; margin-left:6px; }
   }
   .pied { text-align:center; color:var(--mut); font-size:.78rem; padding:8px 0 28px; }
+
+  /* Messages et confirmations */
+  dialog { border:1px solid var(--bd); border-radius:var(--r); background:var(--card); color:var(--txt); padding:20px; width:min(440px, calc(100vw - 32px)); box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background:rgba(10,15,28,.55); }
+  dialog p { margin:0 0 12px; }
+  dialog .ligne { justify-content:flex-end; margin-top:16px; }
+  dialog .ligne button { min-height:44px; padding:10px 18px; }
 </style>
 </head>
 <body>
@@ -205,7 +240,7 @@
         <div class="plein"><span class="etiquette">Type de vélo</span><select id="fType" class="seg-src"></select><div class="seg velos" data-pour="fType"></div></div>
         <div><label for="fDiam">Diamètre de roue</label><select id="fDiam"></select></div>
         <div><label for="fJante">Largeur interne de jante</label><div class="unite" data-unite="mm"><input id="fJante" type="number" inputmode="numeric" min="10" max="50" step="1" list="jantes" placeholder="inconnue"></div><datalist id="jantes"><option value="17"><option value="19"><option value="21"><option value="23"><option value="25"><option value="30"><option value="32"></datalist><span class="aide">Laisse vide si tu ne la connais pas.</span></div>
-        <div class="plein"><label for="fTypeJante">Type de jante</label><select id="fTypeJante"><option value="">Inconnu</option><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option><option value="XPLR">TSS : Zipp 303 XPLR (hookless)</option><option value="C">C : à crochets, non tubeless</option></select></div>
+        <div class="plein"><label for="fTypeJante">Type de jante</label><select id="fTypeJante"><option value="">Inconnu</option><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option><option value="XPLR">TSS : Zipp 303 XPLR (hookless)</option><option value="C">C : à crochets, non tubeless</option></select><span class="aide">Largeur et type sont inscrits sur la jante, près de la valve : «&nbsp;622x23TC&nbsp;» = 23 mm, TC. Ils servent à trouver la pression maximale.</span></div>
       </div>
     </div>
 
@@ -299,17 +334,37 @@
       <h3>Base (<span id="nbEntrees">0</span> pressions)</h3>
       <div class="ligne">
         <select id="filtreType" onchange="afficherBase()" style="width:auto"></select>
-        <button class="sec" onclick="exporter()">Exporter (JSON)</button>
+        <button class="sec" onclick="exporter()">Exporter</button>
         <button class="sec" onclick="document.getElementById('fichierImport').click()">Importer</button>
         <input type="file" id="fichierImport" accept=".json" class="cache" onchange="importer(event)">
         <button class="dang" onclick="reinitialiser()">Réinitialiser</button>
       </div>
     </div>
+    <p class="mut" style="margin:0 0 12px">L'export contient la base, ta dernière configuration et ton historique. Importe-le pour les retrouver ailleurs, par exemple entre le site et l'artefact Claude.</p>
     <div style="overflow-x:auto"><table id="tableBase"></table></div>
+  </div>
+
+  <div class="carte" id="carteMax">
+    <div class="tete-carte"><h3>Pressions maximales du constructeur</h3></div>
+    <p class="mut" style="margin:0 0 12px">Ce sont des limites à ne pas dépasser, pas des pressions conseillées. Case vide : Mavic ne prévoit pas cette combinaison pneu / jante.</p>
+    <div class="max-choix">
+      <div><label for="mMontage">Montage</label><select id="mMontage" onchange="afficherMax()"><option value="tubeless">Tubeless</option><option value="chambre">Chambre à air</option></select></div>
+      <div><label for="mDiam">Diamètre</label><select id="mDiam" onchange="afficherMax()"><option value="622">700c / 29" (622)</option><option value="584">650b / 27,5" (584)</option><option value="559">26" (559)</option></select></div>
+      <div><label for="mType">Type de jante</label><select id="mType" onchange="afficherMax()"><option value="TC">TC : tubeless à crochets</option><option value="TSS">TSS : hookless (bords droits)</option></select></div>
+    </div>
+    <div class="max-cadre"><table class="max" id="tableMax"></table></div>
+    <p class="note" id="sourceMax"></p>
+    <h4 style="margin:18px 0 8px">Zipp 303 XPLR (jante de 32 mm)</h4>
+    <table id="tableMaxZipp"></table>
   </div>
 </section>
 <p class="pied">Valeurs indicatives : points de départ à ajuster. Ne dépasse jamais la pression maximale du pneu et de la jante.</p>
 </main>
+
+<dialog id="boite"><form method="dialog">
+  <p id="boiteTexte"></p>
+  <div class="ligne"><button class="sec" id="boiteNon" value="non">Annuler</button><button class="prim" id="boiteOui" value="oui">OK</button></div>
+</form></dialog>
 
 <script>
 /* ============================================================
@@ -347,6 +402,68 @@ function limitesEtrto(jante) {
 }
 const PMAX_TSS = 5; // bar : limite ETRTO pour les jantes hookless (TSS)
 const estTSS = t => t === "TSS" || t === "XPLR"; // la Zipp 303 XPLR est une jante hookless
+
+/* ============================================================
+   PRESSIONS MAXIMALES DU CONSTRUCTEUR (des limites, pas des pressions conseillées)
+   ============================================================ */
+/* Mavic : PDF « ETRTO / ISO recommended rim-tyre combination », « Maximum pressure recommended by Mavic » (30/09/2026), pages 4 à 9.
+   2904 valeurs en bar, contrôlées avec les psi du même tableau. Une ligne par largeur de pneu (mm) :
+   [rang de la première colonne remplie, valeurs…]. Colonne = largeur interne de jante + type. Case vide = combinaison non prévue par Mavic. */
+const URL_MAVIC = "https://www.mavic.com/en-us/c/mavic-rims-compatibility";
+const MAVIC_MAX = {
+ "tubeless-622": { page:4, colonnes:"15TC 16TC 17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  23:[0,8.41,7.91,7.48,7.09,6.73,5.59,6.41,5.32], 25:[0,8.3,7.82,7.39,7.01,6.67,5.53,6.35,5.27,6.07,5.03,5.81,4.82], 28:[0,8.13,7.67,7.26,6.89,6.56,5.44,6.25,5.19,5.98,4.96,5.72,4.75,5.49,4.56], 29:[1,7.62,7.21,6.85,6.52,5.41,6.22,5.16,5.94,4.93,5.69,4.72,5.46,4.53,5.25,4.36,5.06,4.19], 30:[1,7.56,7.16,6.8,6.48,5.37,6.18,5.13,5.91,4.9,5.66,4.7,5.44,4.51,5.23,4.34,5.03,4.17], 32:[1,7.45,7.06,6.71,6.39,5.31,6.11,5.07,5.84,4.85,5.6,4.65,5.38,4.46,5.17,4.29,4.98,4.13], 33:[1,7.39,7.01,6.66,6.35,5.27,6.07,5.03,5.81,4.82,5.57,4.62,5.35,4.44,5.14,4.27,4.96,4.11], 35:[2,6.33,6.03,5.75,4.95,5.49,4.73,5.26,4.53,5.05,4.34,4.85,4.17,4.67,4.02,4.5,3.87,4.34,3.74,4.2,3.61], 37:[2,6.23,5.93,5.66,4.87,5.42,4.66,5.19,4.47,4.98,4.29,4.79,4.12,4.61,3.97,4.45,3.83,4.29,3.7,4.15,3.57], 40:[2,6.07,5.79,5.53,4.76,5.3,4.56,5.08,4.37,4.88,4.2,4.7,4.04,4.53,3.89,4.37,3.76,4.22,3.63,4.08,3.51], 42:[2,5.97,5.69,5.44,4.68,5.21,4.49,5,4.31,4.81,4.14,4.63,3.99,4.47,3.84,4.31,3.71,4.17,3.59,4.03,3.47], 44:[2,5.86,5.59,5.35,4.61,5.13,4.42,4.93,4.24,4.74,4.08,4.57,3.93,4.4,3.79,4.25,3.66,4.11,3.54,3.98,3.43], 45:[2,5.8,5.54,5.31,4.56,5.09,4.38,4.89,4.21,4.7,4.05,4.53,3.9,4.37,3.76,4.22,3.64,4.09,3.52,3.96,3.4], 47:[2,5.69,5.44,5.21,4.48,5,4.3,4.81,4.14,4.63,3.99,4.46,3.84,4.31,3.71,4.17,3.58,4.03,3.47,3.9,3.36,3.79,3.26,3.67,3.16,3.57,3.07], 50:[2,5.52,5.29,5.07,4.37,4.87,4.19,4.69,4.03,4.52,3.89,4.36,3.75,4.21,3.63,4.08,3.51,3.95,3.4,3.82,3.29,3.71,3.19,3.6,3.1,3.5,3.01], 52:[2,5.41,5.18,4.98,4.28,4.78,4.12,4.61,3.96,4.44,3.83,4.29,3.69,4.15,3.57,4.01,3.45,3.89,3.35,3.77,3.25,3.66,3.15,3.56,3.06,3.46,2.97], 54:[2,5.3,5.08,4.88,4.2,4.7,4.04,4.52,3.89,4.37,3.76,4.22,3.63,4.08,3.51,3.95,3.4,3.83,3.3,3.72,3.2,3.61,3.11,3.51,3.02,3.41,2.94], 55:[2,5.25,5.03,4.84,4.16,4.66,4,4.49,3.86,4.33,3.72,4.19,3.6,4.05,3.48,3.92,3.37,3.8,3.27,3.69,3.17,3.58,3.08,3.48,3,3.39,2.92], 57:[2,5.14,4.93,4.74,4.08,4.56,3.93,4.41,3.79,4.25,3.66,4.11,3.54,3.98,3.43,3.86,3.32,3.74,3.22,3.63,3.13,3.53,3.04,3.43,2.95,3.34,2.88], 58:[8,4.36,3.75,4.22,3.63,4.08,3.51,3.95,3.4,3.83,3.29,3.71,3.2,3.61,3.1,3.5,3.02,3.41,2.93,3.32,2.86,2.93,2.52], 60:[8,4.28,3.69,4.14,3.56,4.01,3.45,3.88,3.34,3.77,3.24,3.65,3.15,3.55,3.06,3.45,2.97,3.36,2.89,3.27,2.81,2.89,2.49], 62:[8,4.2,3.61,4.07,3.5,3.94,3.39,3.82,3.28,3.7,3.19,3.6,3.09,3.49,3.01,3.4,2.93,3.31,2.85,3.22,2.77,2.85,2.46], 64:[8,4.12,3.55,3.99,3.43,3.87,3.33,3.75,3.22,3.64,3.13,3.54,3.04,3.44,2.96,3.35,2.88,3.26,2.8,3.18,2.73,2.82,2.42], 65:[8,4.08,3.51,3.95,3.4,3.83,3.29,3.71,3.2,3.61,3.11,3.51,3.02,3.41,2.94,3.32,2.86,3.23,2.78,3.15,2.71,2.8,2.41], 70:[16,3.45,2.97,3.36,2.89,3.27,2.82,3.19,2.74,3.11,2.67,3.03,2.61,2.7,2.33,2.1], 71:[16,3.42,2.95,3.33,2.86,3.24,2.79,3.16,2.72,3.08,2.65,3.01,2.59,2.68,2.31,2.08], 75:[28,2.61,2.24,2.03,1.86,1.71], 76:[28,2.59,2.23,2.02,1.84,1.7], 100:[33,1.09], 102:[33,1.08], 110:[33,1.04], 120:[33,0.99,0.8], 122:[33,0.98,0.8]
+ } },
+ "chambre-622": { page:5, colonnes:"15TC 16TC 17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  23:[0,9.61,9.04,8.55,8.1,7.69,6.39,7.33,6.08], 25:[0,9.49,8.94,8.45,8.01,7.62,6.32,7.26,6.02,6.94,5.75,6.64,5.51], 28:[0,9.29,8.77,8.3,7.87,7.5,6.22,7.14,5.93,6.83,5.67,6.54,5.43,6.27,5.21], 29:[1,8.71,8.24,7.83,7.45,6.18,7.11,5.9,6.79,5.63,6.5,5.39,6.24,5.18,6,4.98,5.78,4.79], 30:[1,8.64,8.18,7.77,7.41,6.14,7.06,5.86,6.75,5.6,6.47,5.37,6.22,5.15,5.98,4.96,5.75,4.77], 32:[1,8.51,8.07,7.67,7.3,6.07,6.98,5.79,6.67,5.54,6.4,5.31,6.15,5.1,5.91,4.9,5.69,4.72], 33:[1,8.45,8.01,7.61,7.26,6.02,6.94,5.75,6.64,5.51,6.37,5.28,6.11,5.07,5.87,4.88,5.67,4.7], 35:[2,7.23,6.89,6.57,5.66,6.27,5.41,6.01,5.18,5.77,4.96,5.54,4.77,5.34,4.59,5.14,4.42,4.96,4.27,4.8,4.13], 37:[2,7.12,6.78,6.47,5.57,6.19,5.33,5.93,5.11,5.69,4.9,5.47,4.71,5.27,4.54,5.09,4.38,4.9,4.23,4.74,4.08], 40:[2,6.94,6.62,6.32,5.44,6.06,5.21,5.81,4.99,5.58,4.8,5.37,4.62,5.18,4.45,4.99,4.3,4.82,4.15,4.66,4.01], 42:[2,6.82,6.5,6.22,5.35,5.95,5.13,5.71,4.93,5.5,4.73,5.29,4.56,5.11,4.39,4.93,4.24,4.77,4.1,4.61,3.97], 44:[2,6.7,6.39,6.11,5.27,5.86,5.05,5.63,4.85,5.42,4.66,5.22,4.49,5.03,4.33,4.86,4.18,4.7,4.05,4.55,3.92], 45:[2,6.63,6.33,6.07,5.21,5.82,5.01,5.59,4.81,5.37,4.63,5.18,4.46,4.99,4.3,4.82,4.16,4.67,4.02,4.53,3.89], 47:[2,6.5,6.22,5.95,5.12,5.71,4.91,5.5,4.73,5.29,4.56,5.1,4.39,4.93,4.24,4.77,4.09,4.61,3.97,4.46,3.84,4.33,3.73,4.19,3.61,4.08,3.51], 50:[2,6.31,6.05,5.79,4.99,5.57,4.79,5.36,4.61,5.17,4.45,4.98,4.29,4.81,4.15,4.66,4.01,4.51,3.89,4.37,3.76,4.24,3.65,4.11,3.54,4,3.44], 52:[2,6.18,5.92,5.69,4.89,5.46,4.71,5.27,4.53,5.07,4.38,4.9,4.22,4.74,4.08,4.58,3.94,4.45,3.83,4.31,3.71,4.18,3.6,4.07,3.5,3.95,3.39], 54:[2,6.06,5.81,5.58,4.8,5.37,4.62,5.17,4.45,4.99,4.3,4.82,4.15,4.66,4.01,4.51,3.89,4.38,3.77,4.25,3.66,4.13,3.55,4.01,3.45,3.9,3.36], 55:[2,6,5.75,5.53,4.75,5.33,4.57,5.13,4.41,4.95,4.25,4.79,4.11,4.63,3.98,4.48,3.85,4.34,3.74,4.22,3.62,4.09,3.52,3.98,3.43,3.87,3.34], 57:[2,5.87,5.63,5.42,4.66,5.21,4.49,5.04,4.33,4.86,4.18,4.7,4.05,4.55,3.92,4.41,3.79,4.27,3.68,4.15,3.58,4.03,3.47,3.92,3.37,3.82,3.29], 58:[8,4.98,4.29,4.82,4.15,4.66,4.01,4.51,3.89,4.38,3.76,4.24,3.66,4.13,3.54,4,3.45,3.9,3.35,3.79,3.27,3.35,2.88], 60:[8,4.89,4.22,4.73,4.07,4.58,3.94,4.43,3.82,4.31,3.7,4.17,3.6,4.06,3.5,3.94,3.39,3.84,3.3,3.74,3.21,3.3,2.85], 62:[8,4.8,4.13,4.65,4,4.5,3.87,4.37,3.75,4.23,3.65,4.11,3.53,3.99,3.44,3.89,3.35,3.78,3.26,3.68,3.17,3.26,2.81], 64:[8,4.71,4.06,4.56,3.92,4.42,3.81,4.29,3.68,4.16,3.58,4.05,3.47,3.93,3.38,3.83,3.29,3.73,3.2,3.63,3.12,3.22,2.77], 65:[8,4.66,4.01,4.51,3.89,4.38,3.76,4.24,3.66,4.13,3.55,4.01,3.45,3.9,3.36,3.79,3.27,3.69,3.18,3.6,3.1,3.2,2.75], 70:[16,3.94,3.39,3.84,3.3,3.74,3.22,3.65,3.13,3.55,3.05,3.46,2.98,3.09,2.66,2.4], 71:[16,3.91,3.37,3.81,3.27,3.7,3.19,3.61,3.11,3.52,3.03,3.44,2.96,3.06,2.64,2.38], 75:[28,2.98,2.56,2.32,2.13,1.95], 76:[28,2.96,2.55,2.31,2.1,1.94], 100:[33,1.25], 102:[33,1.23], 110:[33,1.19], 120:[33,1.13,0.91], 122:[33,1.12,0.91]
+ } },
+ "tubeless-584": { page:6, colonnes:"16TC 17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  30:[0,8.84,8.38,7.96,7.58,6.4,7.24,6.11,6.92,5.85,6.63,5.6,6.37,5.38,6.12,5.17,5.9,4.98], 32:[0,8.7,8.25,7.85,7.48,6.32,7.14,6.03,6.84,5.77,6.55,5.54,6.3,5.32,6.06,5.11,5.83,4.93], 33:[0,8.63,8.19,7.79,7.42,6.27,7.09,5.99,6.79,5.74,6.51,5.5,6.26,5.29,6.02,5.09,5.8,4.9], 35:[1,6.03,5.74,5.48,4.63,5.24,4.42,5.02,4.24,4.82,4.07,4.63,3.91,4.46,3.76,4.3,3.63,4.15,3.5,4.01,3.39], 37:[1,5.92,5.65,5.39,4.56,5.16,4.36,4.95,4.18,4.75,4.01,4.57,3.86,4.4,3.72,4.24,3.58,4.1,3.46,3.96,3.35], 40:[1,5.77,5.5,5.26,4.44,5.04,4.26,4.84,4.08,4.65,3.93,4.47,3.78,4.31,3.64,4.16,3.52,4.02,3.4,3.89,3.29], 42:[1,5.65,5.4,5.16,4.36,4.96,4.18,4.76,4.02,4.58,3.87,4.41,3.72,4.25,3.59,4.11,3.47,3.97,3.35,3.84,3.24], 44:[1,5.55,5.3,5.07,4.29,4.87,4.11,4.68,3.95,4.51,3.81,4.34,3.67,4.19,3.54,4.05,3.42,3.92,3.31,3.79,3.2], 45:[1,5.5,5.25,5.03,4.25,4.82,4.08,4.64,3.91,4.47,3.77,4.31,3.64,4.16,3.51,4.02,3.39,3.89,3.28,3.77,3.18], 47:[1,5.39,5.15,4.94,4.17,4.74,4.01,4.56,3.85,4.4,3.71,4.24,3.58,4.09,3.46,3.96,3.34,3.83,3.24,3.71,3.14,3.6,3.04,3.5,2.95,3.4,2.87], 50:[1,5.23,5,4.79,4.05,4.62,3.9,4.44,3.75,4.28,3.62,4.14,3.49,4,3.38,3.87,3.27,3.75,3.16,3.63,3.07,3.53,2.98,3.42,2.89,3.33,2.81], 52:[1,5.11,4.9,4.71,3.97,4.52,3.82,4.36,3.68,4.21,3.56,4.07,3.43,3.93,3.32,3.81,3.22,3.69,3.12,3.58,3.02,3.47,2.93,3.38,2.85,3.28,2.77], 54:[1,5,4.8,4.61,3.89,4.44,3.75,4.28,3.61,4.13,3.49,3.99,3.37,3.87,3.26,3.75,3.16,3.63,3.07,3.52,2.98,3.42,2.89,3.33,2.81,3.24,2.73], 55:[1,4.94,4.75,4.57,3.85,4.4,3.71,4.24,3.58,4.09,3.46,3.96,3.34,3.83,3.24,3.71,3.13,3.6,3.04,3.5,2.95,3.4,2.87,3.3,2.79,3.21,2.72], 57:[1,4.83,4.65,4.48,3.78,4.31,3.64,4.16,3.51,4.02,3.4,3.89,3.29,3.76,3.18,3.65,3.08,3.54,2.99,3.44,2.91,3.35,2.83,3.25,2.75,3.17,2.68], 58:[7,4.12,3.48,3.98,3.36,3.85,3.25,3.73,3.15,3.62,3.06,3.51,2.96,3.41,2.88,3.32,2.8,3.23,2.73,3.14,2.66,2.78,2.35], 60:[7,4.04,3.41,3.91,3.29,3.78,3.19,3.67,3.09,3.55,3.01,3.46,2.91,3.36,2.84,3.27,2.76,3.18,2.69,3.1,2.62,2.74,2.32], 62:[7,3.96,3.34,3.83,3.24,3.71,3.14,3.6,3.04,3.49,2.95,3.4,2.86,3.3,2.79,3.21,2.71,3.13,2.64,3.05,2.58,2.7,2.28], 64:[7,3.88,3.27,3.76,3.17,3.64,3.07,3.54,2.99,3.43,2.9,3.33,2.82,3.25,2.74,3.16,2.67,3.08,2.6,3,2.54,2.67,2.25], 65:[7,3.84,3.24,3.72,3.14,3.61,3.04,3.5,2.96,3.4,2.87,3.31,2.79,3.22,2.72,3.14,2.64,3.06,2.58,2.98,2.52,2.65,2.24], 70:[15,3.25,2.74,3.16,2.67,3.08,2.6,3,2.54,2.93,2.47,2.86,2.42,2.55,2.16,1.95], 71:[15,3.21,2.72,3.13,2.65,3.05,2.58,2.97,2.51,2.91,2.45,2.84,2.4,2.54,2.14,1.94], 75:[27,2.46,2.08,1.88,1.72,1.59], 76:[27,2.44,2.06,1.87,1.71,1.58], 100:[32,1.02], 102:[32,1.01], 110:[32,0.96], 120:[32,0.91,0.75], 122:[32,0.9,0.74]
+ } },
+ "chambre-584": { page:7, colonnes:"16TC 17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  30:[0,10.1,9.58,9.1,8.66,7.31,8.27,6.98,7.91,6.69,7.58,6.4,7.28,6.15,6.99,5.91,6.74,5.69], 32:[0,9.94,9.43,8.97,8.55,7.22,8.16,6.89,7.82,6.59,7.49,6.33,7.2,6.08,6.93,5.84,6.66,5.63], 33:[0,9.86,9.36,8.9,8.48,7.17,8.1,6.85,7.76,6.56,7.44,6.29,7.15,6.05,6.88,5.82,6.63,5.6], 35:[1,6.89,6.56,6.26,5.29,5.99,5.05,5.74,4.85,5.51,4.65,5.29,4.47,5.1,4.3,4.91,4.15,4.74,4,4.58,3.87], 37:[1,6.77,6.46,6.16,5.21,5.9,4.98,5.66,4.78,5.43,4.58,5.22,4.41,5.03,4.25,4.85,4.09,4.69,3.95,4.53,3.83], 40:[1,6.59,6.29,6.01,5.07,5.76,4.87,5.53,4.66,5.31,4.49,5.11,4.32,4.93,4.16,4.75,4.02,4.59,3.89,4.45,3.76], 42:[1,6.46,6.17,5.9,4.98,5.67,4.78,5.44,4.59,5.23,4.42,5.04,4.25,4.86,4.1,4.7,3.97,4.54,3.83,4.39,3.7], 44:[1,6.34,6.06,5.79,4.9,5.57,4.7,5.35,4.51,5.15,4.35,4.96,4.19,4.79,4.05,4.63,3.91,4.48,3.78,4.33,3.66], 45:[1,6.29,6,5.75,4.86,5.51,4.66,5.3,4.47,5.11,4.31,4.93,4.16,4.75,4.01,4.59,3.87,4.45,3.75,4.31,3.63], 47:[1,6.16,5.89,5.65,4.77,5.42,4.58,5.21,4.4,5.03,4.24,4.85,4.09,4.67,3.95,4.53,3.82,4.38,3.7,4.24,3.59,4.11,3.47,4,3.37,3.89,3.28], 50:[1,5.98,5.71,5.47,4.63,5.28,4.46,5.07,4.29,4.89,4.14,4.73,3.99,4.57,3.86,4.42,3.74,4.29,3.61,4.15,3.51,4.03,3.41,3.91,3.3,3.81,3.21], 52:[1,5.84,5.6,5.38,4.54,5.17,4.37,4.98,4.21,4.81,4.07,4.65,3.92,4.49,3.79,4.35,3.68,4.22,3.57,4.09,3.45,3.97,3.35,3.86,3.26,3.75,3.17], 54:[1,5.71,5.49,5.27,4.45,5.07,4.29,4.89,4.13,4.72,3.99,4.56,3.85,4.42,3.73,4.29,3.61,4.15,3.51,4.02,3.41,3.91,3.3,3.81,3.21,3.7,3.12], 55:[1,5.65,5.43,5.22,4.4,5.03,4.24,4.85,4.09,4.67,3.95,4.53,3.82,4.38,3.7,4.24,3.58,4.11,3.47,4,3.37,3.89,3.28,3.77,3.19,3.67,3.11], 57:[1,5.52,5.31,5.12,4.32,4.93,4.16,4.75,4.01,4.59,3.89,4.45,3.76,4.3,3.63,4.17,3.52,4.05,3.42,3.93,3.33,3.83,3.23,3.71,3.14,3.62,3.06], 58:[7,4.71,3.98,4.55,3.84,4.4,3.71,4.26,3.6,4.14,3.5,4.01,3.38,3.9,3.29,3.79,3.2,3.69,3.12,3.59,3.04,3.18,2.69], 60:[7,4.62,3.9,4.47,3.76,4.32,3.65,4.19,3.53,4.06,3.44,3.95,3.33,3.84,3.25,3.74,3.15,3.63,3.07,3.54,2.99,3.13,2.65], 62:[7,4.53,3.82,4.38,3.7,4.24,3.59,4.11,3.47,3.99,3.37,3.89,3.27,3.77,3.19,3.67,3.1,3.58,3.02,3.49,2.95,3.09,2.61], 64:[7,4.43,3.74,4.3,3.62,4.16,3.51,4.05,3.42,3.92,3.31,3.81,3.22,3.71,3.13,3.61,3.05,3.52,2.97,3.43,2.9,3.05,2.57], 65:[7,4.39,3.7,4.25,3.59,4.13,3.47,4,3.38,3.89,3.28,3.78,3.19,3.68,3.11,3.59,3.02,3.5,2.95,3.41,2.88,3.03,2.56], 70:[15,3.71,3.13,3.61,3.05,3.52,2.97,3.43,2.9,3.35,2.82,3.27,2.77,2.91,2.47,2.23], 71:[15,3.67,3.11,3.58,3.03,3.49,2.95,3.39,2.87,3.33,2.8,3.25,2.74,2.9,2.45,2.22], 75:[27,2.81,2.38,2.15,1.97,1.82], 76:[27,2.79,2.35,2.14,1.95,1.81], 100:[32,1.17], 102:[32,1.15], 110:[32,1.1], 120:[32,1.04,0.86], 122:[32,1.03,0.85]
+ } },
+ "tubeless-559": { page:8, colonnes:"17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  35:[0,7.14,6.8,6.49,5.48,6.21,5.24,5.95,5.02,5.71,4.82,5.49,4.64,5.29,4.46,5.1,4.3,4.92,4.16,4.76,4.02], 37:[0,7.02,6.69,6.39,5.39,6.11,5.16,5.86,4.95,5.63,4.75,5.41,4.57,5.22,4.41,5.03,4.25,4.86,4.1,4.7,3.97], 40:[0,6.82,6.5,6.22,5.25,5.96,5.03,5.72,4.83,5.5,4.65,5.3,4.47,5.11,4.31,4.93,4.16,4.77,4.02,4.61,3.89], 42:[0,6.68,6.38,6.11,5.16,5.86,4.94,5.63,4.75,5.42,4.57,5.22,4.41,5.03,4.25,4.86,4.11,4.7,3.97,4.55,3.84], 44:[0,6.55,6.27,6,5.07,5.76,4.86,5.54,4.67,5.33,4.5,5.14,4.34,4.96,4.19,4.79,4.05,4.63,3.91,4.49,3.79], 45:[0,6.48,6.2,5.95,5.01,5.7,4.82,5.48,4.63,5.28,4.46,5.09,4.3,4.92,4.15,4.75,4.02,4.6,3.89,4.46,3.76], 47:[0,6.35,6.08,5.83,4.92,5.6,4.72,5.38,4.55,5.19,4.38,5.01,4.22,4.84,4.09,4.68,3.95,4.53,3.83,4.39,3.71,4.26,3.6,4.14,3.49,4.02,3.4], 50:[0,6.16,5.9,5.65,4.78,5.44,4.59,5.24,4.43,5.05,4.27,4.88,4.13,4.72,3.98,4.57,3.86,4.43,3.74,4.29,3.63,4.17,3.52,4.05,3.42,3.94,3.33], 52:[0,6.02,5.77,5.54,4.68,5.34,4.5,5.14,4.35,4.96,4.19,4.8,4.05,4.64,3.92,4.5,3.79,4.36,3.68,4.23,3.57,4.11,3.47,3.99,3.37,3.88,3.28], 54:[0,5.89,5.65,5.43,4.59,5.23,4.41,5.05,4.26,4.87,4.11,4.71,3.98,4.56,3.85,4.42,3.73,4.29,3.62,4.16,3.52,4.04,3.42,3.93,3.32,3.83,3.23], 55:[0,5.81,5.59,5.38,4.54,5.18,4.37,5,4.22,4.82,4.08,4.67,3.94,4.52,3.82,4.38,3.7,4.25,3.58,4.13,3.49,4.01,3.39,3.9,3.3,3.8,3.21], 57:[0,5.68,5.47,5.26,4.44,5.08,4.28,4.9,4.13,4.73,4,4.58,3.87,4.44,3.75,4.3,3.64,4.18,3.53,4.06,3.43,3.95,3.33,3.84,3.24,3.74,3.16], 58:[6,4.85,4.09,4.69,3.96,4.54,3.83,4.4,3.71,4.27,3.6,4.14,3.5,4.03,3.4,3.92,3.31,3.81,3.22,3.71,3.14,3.28,2.77], 60:[6,4.75,4.01,4.59,3.88,4.45,3.76,4.32,3.65,4.19,3.54,4.07,3.44,3.96,3.34,3.85,3.25,3.75,3.17,3.65,3.09,3.24,2.74], 62:[6,4.66,3.93,4.5,3.81,4.37,3.69,4.24,3.58,4.12,3.47,4,3.38,3.89,3.28,3.79,3.2,3.69,3.12,3.6,3.04,3.19,2.7], 64:[6,4.56,3.85,4.41,3.73,4.28,3.62,4.16,3.51,4.04,3.41,3.93,3.32,3.82,3.23,3.72,3.15,3.63,3.06,3.54,2.99,3.15,2.66], 65:[6,4.52,3.81,4.37,3.69,4.24,3.58,4.12,3.47,4,3.38,3.89,3.29,3.79,3.2,3.69,3.11,3.6,3.04,3.51,2.97,3.13,2.64], 70:[14,3.82,3.22,3.72,3.14,3.62,3.06,3.53,2.98,3.45,2.91,3.37,2.84,3.01,2.54,2.3], 71:[14,3.78,3.19,3.68,3.11,3.59,3.03,3.5,2.96,3.41,2.89,3.34,2.82,2.99,2.52,2.28], 75:[26,2.9,2.45,2.22,2.03,1.87], 76:[26,2.87,2.43,2.2,2.02,1.86], 100:[31,1.2], 102:[31,1.18], 110:[31,1.14], 120:[31,1.07,0.88], 122:[31,1.06,0.87]
+ } },
+ "chambre-559": { page:9, colonnes:"17TC 18TC 19TC 19TSS 20TC 20TSS 21TC 21TSS 22TC 22TSS 23TC 23TSS 24TC 24TSS 25TC 25TSS 26TC 26TSS 27TC 27TSS 28TC 28TSS 29TC 29TSS 30TC 30TSS 35TC 35TSS 40TSS 45TSS 50TSS 75TSS 100TSS".split(" "), lignes:{
+  35:[0,8.16,7.77,7.42,6.26,7.1,5.99,6.8,5.74,6.53,5.51,6.27,5.3,6.05,5.1,5.83,4.91,5.62,4.75,5.44,4.59], 37:[0,8.02,7.65,7.3,6.16,6.98,5.9,6.7,5.66,6.43,5.43,6.18,5.22,5.97,5.04,5.75,4.86,5.55,4.69,5.37,4.54], 40:[0,7.79,7.43,7.11,6,6.81,5.75,6.54,5.52,6.29,5.31,6.06,5.11,5.84,4.93,5.63,4.75,5.45,4.59,5.27,4.45], 42:[0,7.63,7.29,6.98,5.9,6.7,5.65,6.43,5.43,6.19,5.22,5.97,5.04,5.75,4.86,5.55,4.7,5.37,4.54,5.2,4.39], 44:[0,7.49,7.17,6.86,5.79,6.58,5.55,6.33,5.34,6.09,5.14,5.87,4.96,5.67,4.79,5.47,4.63,5.29,4.47,5.13,4.33], 45:[0,7.41,7.09,6.8,5.73,6.51,5.51,6.26,5.29,6.03,5.1,5.82,4.91,5.62,4.74,5.43,4.59,5.26,4.45,5.1,4.3], 47:[0,7.26,6.95,6.66,5.62,6.4,5.39,6.15,5.2,5.93,5.01,5.73,4.82,5.53,4.67,5.35,4.51,5.18,4.38,5.02,4.24,4.87,4.11,4.73,3.99,4.59,3.89], 50:[0,7.04,6.74,6.46,5.46,6.22,5.25,5.99,5.06,5.77,4.88,5.58,4.72,5.39,4.55,5.22,4.41,5.06,4.27,4.9,4.15,4.77,4.02,4.63,3.91,4.5,3.81], 52:[0,6.88,6.59,6.33,5.35,6.1,5.14,5.87,4.97,5.67,4.79,5.49,4.63,5.3,4.48,5.14,4.33,4.98,4.21,4.83,4.08,4.7,3.97,4.56,3.85,4.43,3.75], 54:[0,6.73,6.46,6.21,5.25,5.98,5.04,5.77,4.87,5.57,4.7,5.38,4.55,5.21,4.4,5.05,4.26,4.9,4.14,4.75,4.02,4.62,3.91,4.49,3.79,4.38,3.69], 55:[0,6.64,6.39,6.15,5.19,5.92,4.99,5.71,4.82,5.51,4.66,5.34,4.5,5.17,4.37,5.01,4.23,4.86,4.09,4.72,3.99,4.58,3.87,4.46,3.77,4.34,3.67], 57:[0,6.49,6.25,6.01,5.07,5.81,4.89,5.6,4.72,5.41,4.57,5.23,4.42,5.07,4.29,4.91,4.16,4.78,4.03,4.64,3.92,4.51,3.81,4.39,3.7,4.27,3.61], 58:[6,5.54,4.67,5.36,4.53,5.19,4.38,5.03,4.24,4.88,4.11,4.73,4,4.61,3.89,4.48,3.78,4.35,3.68,4.24,3.59,3.75,3.17], 60:[6,5.43,4.58,5.25,4.43,5.09,4.3,4.94,4.17,4.79,4.05,4.65,3.93,4.53,3.82,4.4,3.71,4.29,3.62,4.17,3.53,3.7,3.13], 62:[6,5.33,4.49,5.14,4.35,4.99,4.22,4.85,4.09,4.71,3.97,4.57,3.86,4.45,3.75,4.33,3.66,4.22,3.57,4.11,3.47,3.65,3.09], 64:[6,5.21,4.4,5.04,4.26,4.89,4.14,4.75,4.01,4.62,3.9,4.49,3.79,4.37,3.69,4.25,3.6,4.15,3.5,4.05,3.42,3.6,3.04], 65:[6,5.17,4.35,4.99,4.22,4.85,4.09,4.71,3.97,4.57,3.86,4.45,3.76,4.33,3.66,4.22,3.55,4.11,3.47,4.01,3.39,3.58,3.02], 70:[14,4.37,3.68,4.25,3.59,4.14,3.5,4.03,3.41,3.94,3.33,3.85,3.25,3.44,2.9,2.63], 71:[14,4.32,3.65,4.21,3.55,4.1,3.46,4,3.38,3.9,3.3,3.82,3.22,3.42,2.88,2.61], 75:[26,3.31,2.8,2.54,2.32,2.14], 76:[26,3.28,2.78,2.51,2.31,2.13], 100:[31,1.37], 102:[31,1.35], 110:[31,1.3], 120:[31,1.22,1.01], 122:[31,1.21,0.99]
+ } },
+};
+/* Zipp 303 XPLR : [pneu min, pneu max, bar]. Support Zipp (303 XPLR S) : 3,5 bar en 40–44 mm, 3 bar en 45–54 mm, 2,5 bar en 55–64 mm.
+   Fiche SRAM de la 303 XPLR SW : 50 psi / 3,45 bar au maximum, d'où 3,45 bar en 40–44 mm (la plus basse des deux). Pneus de 40 à 61 mm. */
+const URL_ZIPP_MAX = "https://support.zipp.com/hc/en-us/articles/27050129054107-What-tire-pressure-is-recommended-with-my-303-XPLR-S-wheels";
+const URL_ZIPP_SW = "https://www.sram.com/en/service/models/wh-303-xpsw-a1";
+const ZIPP_MAX = [[40,44,3.45],[45,54,3],[55,61,2.5]];
+
+const caseMavic = (t, larg, col) => { const l = t.lignes[larg], i = l ? t.colonnes.indexOf(col) - l[0] : -1; return i >= 0 ? l[i + 1] ?? null : null; };
+/* Valeur du tableau. Pneu ou jante entre deux lignes / colonnes : on prend la ligne et la colonne supérieures, qui donnent la limite
+   la plus basse, à condition que Mavic remplisse toutes les cases autour. Rien n'est calculé : c'est toujours une case du tableau. */
+function chercherMavic(t, larg, jante, type) {
+  const encadrer = (liste, x) => [Math.max(...liste.filter(v => v <= x)), Math.min(...liste.filter(v => v >= x))];
+  const ls = encadrer(Object.keys(t.lignes).map(Number), larg), js = encadrer(t.colonnes.filter(k => k.replace(/\d+/, "") === type).map(k => parseInt(k)), jante);
+  if (![...ls, ...js].every(Number.isFinite) || ls.some(l => js.some(j => caseMavic(t, l, j + type) == null))) return null;
+  return { bar:caseMavic(t, ls[1], js[1] + type), larg:ls[1], jante:js[1], type };
+}
+/* Limite du constructeur pour une configuration : { marque, bar, … } ou { motif } si aucune valeur n'est publiée.
+   Le tableau se lit avec la largeur nominale. Si la largeur saisie est mesurée, la nominale n'est qu'une estimation :
+   on cherche les deux largeurs et on garde la limite la plus basse. horsNominale : la nominale estimée n'est pas prévue. */
+function limiteConstructeur(c) {
+  const nominale = Math.round(largeurNominale(c)), pneu = `un pneu de ${nominale} mm${c.modeLarg === "mesuree" && nominale !== c.larg ? ` (largeur marquée estimée depuis tes ${String(c.larg).replace(".", ",")} mm mesurés)` : ""}`, largeurs = c.modeLarg === "mesuree" ? [nominale, c.larg] : [c.larg];
+  const plusBasse = f => { const v = largeurs.map(f), ok = v.filter(Boolean); return ok.length ? { ...ok.reduce((a, b) => b.bar < a.bar ? b : a), horsNominale:!v[0] } : null; };
+  if (c.typeJante === "XPLR") {
+    const z = plusBasse(l => { const q = ZIPP_MAX.find(([a, b]) => l >= a && l < b + 1); return q && { bar:q[2], tranche:q }; });
+    return z ? { marque:"Zipp", ...z } : { marque:"Zipp", motif:`Zipp n'autorise que les pneus de 40 à 61 mm sur la 303 XPLR : pas de maximum publié pour ${pneu}.` };
+  }
+  const t = MAVIC_MAX[`${c.montage}-${c.diam}`];
+  if (!t) return { marque:"Mavic", motif:"Mavic ne publie pas de maximum pour ce diamètre de roue." };
+  if (!c.jante) return { marque:"Mavic", motif:"Indique la largeur interne et le type de ta jante pour connaître la pression maximale." };
+  if (c.typeJante === "C") return { marque:"Mavic", motif:"Le tableau Mavic ne couvre que les jantes TC et TSS. Respecte la limite inscrite sur ta jante C." };
+  const tc = plusBasse(l => chercherMavic(t, l, c.jante, "TC")), tss = plusBasse(l => chercherMavic(t, l, c.jante, "TSS"));
+  const r = c.typeJante === "TSS" || (!c.typeJante && !tc) ? tss : tc;
+  if (!r) return { marque:"Mavic", motif:`Le tableau Mavic ne prévoit pas ${pneu} sur une jante de ${String(c.jante).replace(".", ",")} mm${c.typeJante ? " " + c.typeJante : ""} : aucun maximum publié.` };
+  return { marque:"Mavic", ...r, page:t.page, tss: c.typeJante || r === tss ? null : tss };
+}
 
 /* Réglages SILCA : coefficients multiplicateurs lus dans le calculateur SILCA
    (silca.cc/pages/pro-tire-pressure-calculator, relevé du 13/12/2026).
@@ -584,8 +701,15 @@ const BASE_SRAM = [{"id":"sram-calc-r-34-120-j23-TC","type":"route","diam":"622"
    STOCKAGE LOCAL
    ============================================================ */
 const K = { base:"pp_base", version:"pp_version", supprimes:"pp_supprimes", derniere:"pp_derniere", hist:"pp_historique" };
-const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const ecrire = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const memoire = {}; // copie de secours si le navigateur refuse le stockage local
+const lire = (k, d) => { let v = memoire[k]; try { v = localStorage.getItem(k) ?? v; } catch {} try { return v ? JSON.parse(v) : d; } catch { return d; } };
+// suivi = false : écriture technique (démarrage), pas une modification de l'utilisateur à sauvegarder dans son compte
+function ecrire(k, v, suivi = true) {
+  const j = JSON.stringify(v), change = JSON.stringify(lire(k, null)) !== j;
+  memoire[k] = j;
+  try { localStorage.setItem(k, j); } catch {}
+  if (suivi && change) signalerModif();
+}
 
 // Les relevés SILCA « Worn Pavement » étaient classés « route dégradée », comme « Poor Pavement » : on les sépare.
 function corrigerTerrainSilca(e) {
@@ -605,7 +729,7 @@ function chargerBase() {
   const precis = new Map(init.filter(e => e.id.startsWith("silca-calc")).map(e => [e.id, e]));
   base.forEach(e => { const q = precis.get(e.id); if (q) { e.avant = q.avant; e.arriere = q.arriere; } });
   base.forEach(corrigerTerrainSilca);
-  ecrire(K.base, base); ecrire(K.version, VERSION_BASE);
+  ecrire(K.base, base, false); ecrire(K.version, VERSION_BASE, false);
   return base;
 }
 let BASE = chargerBase();
@@ -645,7 +769,7 @@ function config() {
 
 function rechercher(sansHistorique) {
   const c = config();
-  if (!c.larg || !c.poids) { alert("Indique la largeur du pneu et le poids."); return; }
+  if (!c.larg || !c.poids) { informer("Indique la largeur du pneu et le poids."); return; }
   ecrire(K.derniere, c);
   const candidats = BASE.filter(e => e.type === c.type).map(e => ({ e, ...score(e, c) })).sort((a, b) => a.s - b.s)
     .map(x => { const a = ajusterSilca(x.e, c); return a ? { ...x, e:a.e, adj:a } : x; });
@@ -663,9 +787,10 @@ function rechercher(sansHistorique) {
         + `largeur indiquée ${q.larg} mm, ${srX.nomDiam}, type de jante « Zipp 303 XPLR », largeur interne ${q.jante} mm ; SRAM affiche ${v(arrondiSram(srX.avant))} / ${v(arrondiSram(srX.arriere))} bar.`
         + (srX.hyp.length ? ` Hypothèses : ${srX.hyp.join(" ; ")}.` : "") } };
   }
-  const tss = estTSS(c.typeJante);
-  const plafonne = tss && Math.max(m.e.avant ?? 0, m.e.arriere) > PMAX_TSS;
-  const affiche = plafonne ? { ...m.e, avant: m.e.avant == null ? null : Math.min(m.e.avant, PMAX_TSS), arriere: Math.min(m.e.arriere, PMAX_TSS) } : m.e;
+  // Plafond : maximum du constructeur (Mavic ou Zipp), et 5 bar (ETRTO) sur toute jante hookless. On garde le plus bas.
+  const lim = limiteConstructeur(c), plafond = Math.min(lim.bar ?? Infinity, estTSS(c.typeJante) ? PMAX_TSS : Infinity);
+  const plafonne = Math.max(m.e.avant ?? 0, m.e.arriere) > plafond;
+  const affiche = { ...m.e, plafond, avant: m.e.avant == null ? null : Math.min(m.e.avant, plafond), arriere: Math.min(m.e.arriere, plafond) };
   // Compatibilité pneu / jante : visible en alerte si le pneu est hors plage, sinon rangée dans les détails.
   const compat = blocCompat(c), compatHors = compat.includes('class="ecarts"');
   const details = [
@@ -683,25 +808,58 @@ function rechercher(sansHistorique) {
   ].join("");
   zone.innerHTML = `
     <div class="res-tete"><h2>Pression conseillée</h2>
-      <span class="etat ${m.ecarts.length ? "proche" : "exact"}">${m.xplr ? "Valeur SRAM exacte" : m.ecarts.length ? "Valeur la plus proche" : "Correspondance exacte"}</span></div>
+      <span class="etat ${m.ecarts.length || plafonne ? "proche" : "exact"}">${plafonne ? "Ramenée au maximum autorisé" : m.xplr ? "Valeur SRAM exacte" : m.ecarts.length ? "Valeur la plus proche" : "Correspondance exacte"}</span></div>
     ${blocPression(affiche)}
     <p class="res-source">${badge(m.e)} <span>${esc(m.e.sourceDetail || "")}</span> ${m.e.url ? `· <a href="${esc(m.e.url)}" target="_blank" rel="noopener">voir la source</a>` : ""}</p>
-    ${plafonne ? `<p class="alerte danger"><b>⛔ Jante TSS (hookless) : pression plafonnée à 5 bar (72,5 psi), limite ETRTO.</b> La source donnait ${m.e.plage ? "" : `${fmtN(m.e.avant)} / `}${fmtN(m.e.arriere)} bar.
-      Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
+    ${plafonne ? `<p class="alerte danger"><b>⛔ Pression ramenée à ${fmtN(plafond)} bar (${psi1(plafond)} psi), ${plafond === lim.bar ? `le maximum ${lim.marque} pour ta jante et ton pneu` : "limite ETRTO des jantes TSS (hookless)"}.</b>
+      La source donnait ${m.e.avant == null ? "" : `${fmtN(m.e.avant)} ${m.e.plage ? "à" : "/"} `}${fmtN(m.e.arriere)} bar. Avec une valeur aussi haute, un pneu plus large serait plus adapté à ta configuration.</p>` : ""}
+    ${blocLimite(c, lim, plafond, m.e)}
     ${m.ecarts.length ? `<p class="ecarts">⚠️ Cette valeur diffère de ta configuration : ${m.ecarts.join(", ")}.</p>` : ""}
     ${compatHors ? compat : ""}
     ${c.montage === "chambre" && m.e.montage !== "chambre" && c.type === "vtt" ? `<p class="ecarts">Avec chambre à air en VTT, les sources conseillent environ +5 psi (+0,35 bar).</p>` : ""}
     <details class="plus"><summary>Détails de la valeur, jante et hypothèses</summary><div class="corps">${details}</div></details>
-    ${blocComparaison(c, candidats)}
+    ${blocComparaison(c, candidats, lim, plafond)}
     ${candidats.length > (m.xplr ? 0 : 1) ? `<div class="res-bloc"><h3>Autres valeurs proches</h3><table class="alt cartes"><tr class="entete"><th>Avant</th><th>Arrière</th><th>Largeur</th><th>Terrain</th><th>Poids</th><th>Source</th></tr>
-      ${candidats.slice(m.xplr ? 0 : 1, m.xplr ? 4 : 5).map(x => `<tr><td data-l="Avant">${fmt(x.e.avant)}</td><td data-l="Arrière">${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}</td><td data-l="Largeur">${x.e.larg ?? "—"}</td><td data-l="Terrain" class="plein">${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td data-l="Poids">${x.e.poids ?? "—"}</td><td class="plein">${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table></div>` : ""}
-    <p class="note" style="margin-top:16px">Ce sont des points de départ. Ne dépasse jamais la pression maximale indiquée sur le pneu et sur la jante (5 bar / 72,5 psi en jante TSS hookless).</p>`;
+      ${candidats.slice(m.xplr ? 0 : 1, m.xplr ? 4 : 5).map(x => `<tr><td data-l="Avant">${fmt(x.e.avant)}${depasse(x.e.avant, plafond, "⛔ &gt; max")}</td><td data-l="Arrière">${fmt(x.e.arriere)}${x.e.plage ? " (plage)" : ""}${depasse(x.e.arriere, plafond, "⛔ &gt; max")}</td><td data-l="Largeur">${x.e.larg ?? "—"}</td><td data-l="Terrain" class="plein">${x.e.terrain ? TERRAINS[x.e.terrain] : "—"}</td><td data-l="Poids">${x.e.poids ?? "—"}</td><td class="plein">${badge(x.e)} ${esc(x.e.sourceDetail || "")}${x.adj ? " <i>(ajustée)</i>" : ""}</td></tr>`).join("")}</table></div>` : ""}
+    <p class="note" style="margin-top:16px">Ce sont des points de départ. Ne dépasse jamais la plus basse de ces trois limites : le maximum du constructeur ci-dessus, celui inscrit sur la jante et celui inscrit sur le pneu.</p>`;
   if (!sansHistorique) ajouterHistorique(c, affiche);
+}
+
+const psi1 = bar => (bar * PSI).toFixed(1).replace(".", ",");
+const depasse = (x, plafond, texte = "⛔ au-dessus du max") => x != null && x > plafond ? `<br><span class="depasse" title="Au-dessus de la pression maximale autorisée">${texte}</span>` : "";
+const badgeMax = marque => `<span class="badge ${marque === "Zipp" ? "b-sram" : "b-mavic"}">${marque}</span>`;
+const sourceLimite = lim => lim.marque === "Zipp"
+  ? `<a href="${URL_ZIPP_MAX}" target="_blank" rel="noopener">support Zipp</a>${lim.bar === 3.45 ? ` et <a href="${URL_ZIPP_SW}" target="_blank" rel="noopener">fiche de la 303 XPLR SW</a>` : ""}`
+  : `PDF Mavic « ETRTO / ISO recommended rim-tyre combination »${lim.page ? `, page ${lim.page}` : ""} · <a href="${URL_MAVIC}" target="_blank" rel="noopener">page Mavic</a>`;
+/* Bloc « Pression maximale autorisée » : la limite du constructeur, la marge qui reste, puis la source et le choix de la case. */
+function blocLimite(c, lim, plafond, e) {
+  const v = x => String(x).replace(".", ","), nominale = Math.round(largeurNominale(c)), mesuree = c.modeLarg === "mesuree" && nominale !== c.larg;
+  if (lim.bar == null) return `<div class="limite sans"><div class="lim-tete"><span>${badgeMax(lim.marque)} Pression maximale autorisée</span></div><p>${esc(lim.motif)}</p></div>`;
+  const affichee = x => e.source === "silca" && !e.plage ? Math.round(x * 20) / 20 : x; // SILCA s'affiche au 0,05 bar près
+  const haut = Math.max(e.avant ?? 0, e.arriere), marge = lim.bar - (haut > lim.bar ? haut : Math.min(affichee(haut), lim.bar)), etat = marge < 0 ? "atteinte" : marge < 0.3 ? "pres" : "";
+  const alertes = [], choix = [];
+  if (marge >= 0) alertes.push(`C'est une limite, pas un objectif : la pression conseillée est <b>${fmtN(marge)} bar en dessous</b>.`);
+  if (!c.typeJante && lim.marque === "Mavic") alertes.push(`<b>Type de jante inconnu.</b> Cette limite vaut pour une jante ${lim.type}.`
+    + (lim.tss ? ` Si ta jante est TSS (hookless), le maximum est de <b>${fmtN(Math.min(lim.tss.bar, PMAX_TSS))} bar</b>.` : "") + ` Choisis ton type de jante dans « Vélo et roue ».`);
+  if (lim.horsNominale) alertes.push(`<b>Taille à vérifier.</b> D'après ta mesure, la largeur marquée sur le pneu serait d'environ ${nominale} mm, une taille que ${lim.marque} ne prévoit pas sur cette jante. Si ${v(c.larg)} mm est la largeur marquée, choisis « Nominale ».`);
+  if (plafond < lim.bar) alertes.push(`Sur une jante TSS, l'ETRTO limite aussi la pression à 5 bar : c'est cette limite qui s'applique.`);
+  if (lim.marque === "Mavic") {
+    const larg = mesuree ? Math.max(c.larg, nominale) : c.larg, absent = [];
+    if (lim.larg !== nominale && lim.larg !== c.larg) absent.push(`un pneu de ${v(larg)} mm`);
+    if (lim.jante !== c.jante) absent.push(`une jante de ${v(c.jante)} mm`);
+    if (absent.length) choix.push(`Le tableau n'a pas de case pour ${absent.join(" ni pour ")} : l'appli prend la taille au-dessus, dont la limite est plus basse.`);
+  }
+  if (mesuree && !lim.horsNominale) choix.push(`Tu as saisi une largeur mesurée (${v(c.larg)} mm, soit environ ${nominale} mm marqués sur le pneu) : l'appli garde la limite la plus basse des deux largeurs.`);
+  const origine = lim.marque === "Zipp" ? `303 XPLR, pneus de ${lim.tranche[0]} à ${lim.tranche[1]} mm` : `${c.montage === "chambre" ? "Chambre à air" : "Tubeless"}, ${DIAMETRES[c.diam].split(" (")[0]}, jante ${lim.jante} ${lim.type}, pneu de ${lim.larg} mm`;
+  return `<div class="limite ${etat}"><div class="lim-tete"><span>${badgeMax(lim.marque)} Pression maximale autorisée</span><span class="lim-val">${fmtN(lim.bar)} bar<small>${psi1(lim.bar)} psi</small></span></div>
+    ${alertes.map(l => `<p>${l}</p>`).join("")}
+    <p class="note">${origine}. Source : ${sourceLimite(lim)}.</p>
+    ${choix.length ? `<details><summary>Comment cette case est choisie</summary>${choix.map(l => `<p>${l}</p>`).join("")}</details>` : ""}</div>`;
 }
 
 /* Comparaison SILCA / SRAM : la valeur SILCA la plus proche de la base (ajustée à tes réglages)
    et la valeur SRAM calculée pour ta configuration exacte. */
-function blocComparaison(c, candidats) {
+function blocComparaison(c, candidats, lim, plafond) {
   const virg = x => String(x).replace(".", ",");
   const sr = pressionSram(c), si = candidats.find(x => x.e.source === "silca");
   if (sr.horsChamp && !si) return "";
@@ -710,21 +868,25 @@ function blocComparaison(c, candidats) {
   const vSilca = si ? { avant:r05(si.e.avant), arriere:r05(si.e.arriere) } : null;
   if (si) lignes.push(`<tr><td class="plein">${badge(si.e)} SILCA${si.adj ? " <i>(ajustée)</i>" : ""}</td><td data-l="Avant">${fmtN(vSilca.avant)} bar<br><span class="note">${si.e.avant == null ? "" : virg(Math.round(si.e.avant / 0.0689476 * 2) / 2) + " psi"}</span></td>
     <td data-l="Arrière">${fmtN(vSilca.arriere)} bar<br><span class="note">${virg(Math.round(si.e.arriere / 0.0689476 * 2) / 2)} psi</span></td>
-    <td class="note plein">${si.ecarts.length ? "relevé le plus proche : " + esc(si.ecarts.join(", ")) : "relevé exact"}</td></tr>`);
+    <td class="note plein">${si.ecarts.length ? "relevé le plus proche : " + esc(si.ecarts.join(", ")) : "relevé exact"}${depasse(Math.max(si.e.avant ?? 0, si.e.arriere), plafond)}</td></tr>`);
   else lignes.push(`<tr><td class="plein">${badge({ source:"silca" })} SILCA</td><td colspan="3" class="note plein">aucun relevé SILCA pour ce type de vélo</td></tr>`);
   let vSram = null;
-  if (sr.horsChamp) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td colspan="3" class="note plein">${esc(sr.horsChamp)}</td></tr>`);
+  if (sr.horsChamp) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM / Zipp</td><td colspan="3" class="note plein">${esc(sr.horsChamp)}</td></tr>`);
   else {
     const av = arrondiSram(sr.avant), ar = arrondiSram(sr.arriere);
-    if (sr.incompatible) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td colspan="3" class="ecarts plein">SRAM n'affiche pas de valeur : avec ${sr.p.typeJante === "XPLR" ? "la Zipp 303 XPLR" : `une jante de ${sr.p.jante} mm`}, il n'accepte que des pneus de ${sr.incompatible[2]} à ${sr.incompatible[3]} mm (largeur indiquée).
+    if (sr.incompatible) lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM / Zipp</td><td colspan="3" class="ecarts plein">SRAM n'affiche pas de valeur : avec ${sr.p.typeJante === "XPLR" ? "la Zipp 303 XPLR" : `une jante de ${sr.p.jante} mm`}, il n'accepte que des pneus de ${sr.incompatible[2]} à ${sr.incompatible[3]} mm (largeur indiquée).
       <span class="mut">À titre indicatif, sa formule donnerait ${virg(av)} / ${virg(ar)} bar.</span></td></tr>`);
     else { vSram = { avant:av, arriere:ar };
-      lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM</td><td data-l="Avant">${virg(av)} bar<br><span class="note">${virg(psiSram(sr.avant))} psi</span></td>
-        <td data-l="Arrière">${virg(ar)} bar<br><span class="note">${virg(psiSram(sr.arriere))} psi</span></td><td class="note plein">calcul exact pour ta configuration</td></tr>`); }
+      lignes.push(`<tr><td class="plein">${badge({ source:"sram" })} SRAM / Zipp</td><td data-l="Avant">${virg(av)} bar<br><span class="note">${virg(psiSram(sr.avant))} psi</span></td>
+        <td data-l="Arrière">${virg(ar)} bar<br><span class="note">${virg(psiSram(sr.arriere))} psi</span></td><td class="note plein">calcul exact pour ta configuration${depasse(Math.max(av, ar), plafond)}</td></tr>`); }
   }
   if (vSilca && vSram) {
     const d = (a, b) => a == null || b == null ? "—" : `${a - b >= 0 ? "+" : "−"}${fmtN(Math.abs(a - b))} bar (${a - b >= 0 ? "+" : "−"}${Math.round(Math.abs(a - b) / b * 100)} %)`;
     lignes.push(`<tr class="ecart-ligne"><td class="plein"><b>Écart SRAM − SILCA</b></td><td data-l="Avant">${d(vSram.avant, vSilca.avant)}</td><td data-l="Arrière">${d(vSram.arriere, vSilca.arriere)}</td><td></td></tr>`);
+  }
+  if (lim.bar != null) {
+    const p = `${fmtN(lim.bar)} bar<br><span class="note">${psi1(lim.bar)} psi</span>`;
+    lignes.push(`<tr class="max-ligne"><td class="plein">${badgeMax(lim.marque)} <b>Maximum</b></td><td data-l="Avant">${p}</td><td data-l="Arrière">${p}</td><td class="note plein">limite à ne pas dépasser${lim.tss ? " (jante TC)" : ""}</td></tr>`);
   }
   let verif = "", alerteSram = "";
   if (!sr.horsChamp) {
@@ -735,7 +897,7 @@ function blocComparaison(c, candidats) {
       ${sr.hyp.length ? `<p class="mut">Hypothèses pour SRAM : ${esc(sr.hyp.join(" ; "))}.</p>` : ""}`;
     if (sr.limHookless && !sr.incompatible) alerteSram = `<p class="ecarts">⚠️ SRAM avertit que cette pression dépasse le maximum qu'il admet pour une jante sans crochets avec un pneu de ${q.larg} mm (${virg(sr.limHookless)} bar).</p>`;
   }
-  return `<div class="res-bloc"><h3>Comparaison SILCA / SRAM</h3>
+  return `<div class="res-bloc"><h3>Comparaison SILCA / SRAM (Zipp)${lim.bar != null ? ` et maximum ${lim.marque}` : ""}</h3>
     <table class="alt comp cartes"><tr class="entete"><th>Source</th><th>Avant</th><th>Arrière</th><th>Remarque</th></tr>${lignes.join("")}</table>
     ${alerteSram}
     <details class="plus"><summary>Comment retrouver ces valeurs, et pourquoi elles diffèrent</summary><div class="corps">
@@ -758,7 +920,7 @@ function blocVerifSilca(m, c) {
 }
 
 function blocTypeJante(c) {
-  if (estTSS(c.typeJante)) return `<p class="mut">Jante ${c.typeJante === "XPLR" ? "Zipp 303 XPLR (TSS, hookless)" : "TSS (hookless)"} : pression maximale 5 bar (72,5 psi) selon l'ETRTO, même si le pneu indique plus. Pneus tubeless ready (TLR / TLE) obligatoires, y compris avec une chambre à air.${c.montage === "chambre" ? " <b>Tu as choisi « chambre à air » : vérifie que ton pneu est bien TLR / TLE.</b>" : ""}</p>`;
+  if (estTSS(c.typeJante)) return `<p class="mut">Jante ${c.typeJante === "XPLR" ? "Zipp 303 XPLR (TSS, hookless)" : "TSS (hookless)"} : jamais plus de 5 bar (72,5 psi) selon l'ETRTO, même si le pneu indique plus ; le maximum du constructeur, souvent plus bas, s'applique en premier. Pneus tubeless ready (TLR / TLE) obligatoires, y compris avec une chambre à air.${c.montage === "chambre" ? " <b>Tu as choisi « chambre à air » : vérifie que ton pneu est bien TLR / TLE.</b>" : ""}</p>`;
   if (c.typeJante === "TC") return `<p class="mut">Jante TC (tubeless à crochets) : pas de plafond ETRTO à 5 bar ; respecte la pression maximale indiquée sur le pneu et sur la jante.</p>`;
   if (c.typeJante === "C") return `<p class="mut">Jante C (à crochets, non tubeless) : à utiliser avec chambre à air ; respecte la pression maximale du pneu et de la jante.${c.montage === "tubeless" ? " <b>Une jante C n'est pas prévue pour le tubeless.</b>" : ""}</p>`;
   return "";
@@ -793,8 +955,11 @@ function blocJante(c) {
 
 function blocPression(e0) {
   // SILCA affiche le bar au 0,05 près et le psi au 0,5 près : on fait pareil pour ses valeurs.
-  const e = e0.source === "silca" && !e0.plage ? { ...e0, avant: e0.avant == null ? null : Math.round(e0.avant * 20) / 20, arriere: Math.round(e0.arriere * 20) / 20,
-    psiAv: e0.avant == null ? null : Math.round(e0.avant / 0.0689476 * 2) / 2, psiAr: Math.round(e0.arriere / 0.0689476 * 2) / 2 }
+  // Valeur ramenée au plafond : on affiche le plafond exact. L'arrondi ne doit jamais repasser au-dessus.
+  const max = e0.plafond ?? Infinity, maxPsi = Math.round(max * PSI * 10) / 10;
+  const r05 = x => x >= max ? max : Math.min(Math.round(x * 20) / 20, max), rPsi = x => x >= max ? maxPsi : Math.min(Math.round(x / 0.0689476 * 2) / 2, maxPsi);
+  const e = e0.source === "silca" && !e0.plage ? { ...e0, avant: e0.avant == null ? null : r05(e0.avant), arriere: r05(e0.arriere),
+    psiAv: e0.avant == null ? null : rPsi(e0.avant), psiAr: rPsi(e0.arriere) }
     : e0.source === "sram" && !e0.plage ? { ...e0, avant: e0.avant == null ? null : arrondiSram(e0.avant), arriere: arrondiSram(e0.arriere),
     psiAv: e0.avant == null ? null : psiSram(e0.avant), psiAr: psiSram(e0.arriere) } : e0;
   const u = `<span class="u">bar</span>`;
@@ -829,7 +994,7 @@ function afficherHistorique() {
   }).join("") : `<li class="mut">Aucune recherche pour l'instant.</li>`;
 }
 function rejouer(i) { const x = lire(K.hist, [])[i]; if (!x) return; appliquerConfig(x.config); rechercher(true); }
-function viderHistorique() { if (confirm("Vider l'historique ?")) { ecrire(K.hist, []); afficherHistorique(); } }
+async function viderHistorique() { if (await demander("Vider l'historique ?", "Vider")) { ecrire(K.hist, []); afficherHistorique(); } }
 
 /* ============================================================
    ÉDITION DE LA BASE
@@ -844,6 +1009,19 @@ function afficherBase() {
       <td>${badge(e)}<br><span class="note">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.sourceDetail || "lien")}</a>` : esc(e.sourceDetail || "")}</span></td>
       <td class="ligne"><button class="sec" onclick="editer('${e.id}')">Modifier</button><button class="dang" onclick="supprimer('${e.id}')">Suppr.</button></td></tr>`).join("");
 }
+/* Tableau des pressions maximales : la case de ta configuration est surlignée. */
+function afficherMax() {
+  const t = MAVIC_MAX[`${val("mMontage")}-${val("mDiam")}`], type = val("mType"), cols = t.colonnes.filter(k => k.replace(/\d+/, "") === type), f = x => String(x).replace(".", ",");
+  const c = config(), lim = limiteConstructeur(c), moi = lim.marque === "Mavic" && lim.bar != null && c.montage === val("mMontage") && c.diam === val("mDiam") ? `${lim.larg}-${lim.jante}${lim.type}` : "";
+  document.getElementById("tableMax").innerHTML = `<thead><tr><th>Pneu \\ jante</th>${cols.map(k => `<th>${parseInt(k)} ${type}</th>`).join("")}</tr></thead><tbody>`
+    + Object.keys(t.lignes).filter(l => cols.some(k => caseMavic(t, l, k) != null)).map(l => `<tr><th>${l} mm</th>${cols.map(k => { const v = caseMavic(t, l, k); return v == null ? `<td class="vide-max">·</td>` : `<td${moi === `${l}-${k}` ? ` class="moi" title="Ta configuration"` : ""}>${fmtN(v)}</td>`; }).join("")}</tr>`).join("") + `</tbody>`;
+  document.getElementById("sourceMax").innerHTML = `En bar. Source : ${sourceLimite({ marque:"Mavic", page:t.page })}. Les combinaisons prévues suivent la norme ETRTO / ISO 5775. Retiens toujours la plus basse des trois limites : ce tableau, la jante, le pneu.${moi ? " En bleu : la case de ta configuration." : ""}`;
+  document.getElementById("tableMaxZipp").innerHTML = `<tr><th>Pneu</th><th>Maximum</th><th>Source</th></tr>` + ZIPP_MAX.map(([a, b, v]) => `<tr><td>${a} à ${b} mm</td><td>${fmtN(v)} bar <span class="note">${psi1(v)} psi</span></td><td class="note">${sourceLimite({ marque:"Zipp", bar:v })}</td></tr>`).join("");
+}
+function ouvrirMax() { // préselectionne le tableau de ta configuration
+  const c = config(); set("mMontage", c.montage); if (MAVIC_MAX[`${c.montage}-${c.diam}`]) set("mDiam", c.diam); if (estTSS(c.typeJante)) set("mType", "TSS"); else set("mType", "TC");
+  afficherMax();
+}
 function editer(id) {
   const e = BASE.find(x => x.id === id); if (!e) return;
   set("eId", e.id); set("eType", e.type); set("eDiam", e.diam ?? ""); set("eLarg", e.larg ?? ""); set("eJante", e.jante ?? ""); set("eTerrain", e.terrain ?? "");
@@ -854,8 +1032,8 @@ function editer(id) {
 function enregistrerEntree() {
   const conv = x => val("eUnite") === "psi" ? Math.round(x / PSI * 100) / 100 : x;
   const av = parseFloat(val("eAvant")), ar = parseFloat(val("eArriere"));
-  if (isNaN(ar)) { alert("Indique au moins la pression arrière (ou le max si plage)."); return; }
-  if (!val("eSourceDetail").trim()) { alert("Indique le détail de la source (ex. Schwalbe, SILCA, mon essai)."); return; }
+  if (isNaN(ar)) { informer("Indique au moins la pression arrière (ou le max si plage)."); return; }
+  if (!val("eSourceDetail").trim()) { informer("Indique le détail de la source (ex. Schwalbe, SILCA, mon essai)."); return; }
   const num = id => val(id) === "" ? null : +val(id);
   const e = { id: val("eId") || "u-" + Date.now(), type:val("eType"), diam:val("eDiam") || null, larg:num("eLarg"), jante:num("eJante"), terrain:val("eTerrain") || null,
     poids:num("ePoids"), montage:val("eMontage") || null, avant:isNaN(av) ? null : conv(av), arriere:conv(ar), plage:val("ePlage") === "1",
@@ -864,8 +1042,8 @@ function enregistrerEntree() {
   if (i >= 0) BASE[i] = { ...BASE[i], ...e }; else BASE.unshift(e); // garde les champs non éditables (type de jante, réglages SILCA)
   ecrire(K.base, BASE); viderForm(); afficherBase();
 }
-function supprimer(id) {
-  if (!confirm("Supprimer cette pression ?")) return;
+async function supprimer(id) {
+  if (!await demander("Supprimer cette pression ?", "Supprimer")) return;
   BASE = BASE.filter(e => e.id !== id); ecrire(K.base, BASE);
   const sup = lire(K.supprimes, []); sup.push(id); ecrire(K.supprimes, sup); afficherBase();
 }
@@ -874,25 +1052,86 @@ function viderForm() {
   set("eDiam", "622"); set("eTerrain", ""); set("eMontage", ""); set("ePlage", "0"); set("eUnite", "bar"); set("eSource", "marque");
   document.getElementById("titreForm").textContent = "Ajouter une pression";
 }
-function reinitialiser() {
-  if (!confirm("Remettre la base initiale ? Tes ajouts et modifications seront perdus (exporte-les d'abord si besoin).")) return;
+async function reinitialiser() {
+  if (!await demander("Remettre la base initiale ? Tes ajouts et modifications seront perdus (exporte-les d'abord si besoin).", "Remettre à zéro")) return;
   BASE = construireBaseInitiale(); ecrire(K.base, BASE); ecrire(K.supprimes, []); afficherBase();
 }
-function exporter() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(BASE, null, 2)], { type:"application/json" }));
-  a.download = "base-pressions-pneus.json"; a.click();
+/* Données personnelles : ce qui diffère de la base initiale, plus la dernière configuration et l'historique. */
+function etatPerso() {
+  const init = new Map(construireBaseInitiale().map(e => { corrigerTerrainSilca(e); return [e.id, JSON.stringify(e)]; }));
+  return { ajouts:BASE.filter(e => init.get(e.id) !== JSON.stringify(e)), supprimes:lire(K.supprimes, []), derniere:lire(K.derniere, null), historique:lire(K.hist, []) };
 }
-function importer(ev) {
+function appliquerPerso(p, garderSaisie) {
+  const sup = new Set(p.supprimes || []), ajouts = new Map((p.ajouts || []).filter(e => !sup.has(e.id)).map(e => [e.id, e]));
+  const init = construireBaseInitiale().filter(e => !sup.has(e.id)).map(e => { const q = ajouts.get(e.id); ajouts.delete(e.id); return q || e; });
+  ecrire(K.base, [...ajouts.values(), ...init]); ecrire(K.supprimes, [...sup]);
+  if (p.derniere) ecrire(K.derniere, p.derniere);
+  ecrire(K.hist, (p.historique || []).slice(0, 10));
+  BASE = chargerBase();
+  afficherBase(); afficherHistorique();
+  if (p.derniere && !garderSaisie) { appliquerConfig(p.derniere); rechercher(true); }
+}
+async function exporter() {
+  const nom = "pressions-pneus.json", texte = JSON.stringify({ format:"pressions-pneus", date:new Date().toISOString(), perso:etatPerso(), base:BASE }, null, 1);
+  try {
+    if (DANS_CLAUDE) {
+      const d = await window.claude.use("downloads");
+      if (d) await d.save({ filename:nom, data:texte }); else informer("L'export n'est pas disponible ici. Ouvre l'appli dans un navigateur.");
+      return;
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texte], { type:"application/json" })); a.download = nom; a.click();
+  } catch (e) { if (e?.code !== "declined") informer("L'export a échoué. Réessaie."); }
+}
+async function importer(ev) {
   const f = ev.target.files[0]; if (!f) return;
-  f.text().then(t => {
-    try {
-      const data = JSON.parse(t); if (!Array.isArray(data)) throw 0;
-      if (!confirm(`Remplacer la base actuelle par les ${data.length} pressions du fichier ?`)) return;
-      BASE = data; ecrire(K.base, BASE); afficherBase();
-    } catch { alert("Fichier invalide."); }
-  });
   ev.target.value = "";
+  let data; try { data = JSON.parse(await f.text()); } catch {}
+  if (data?.format === "pressions-pneus" && data.perso) {
+    if (await demander("Remplacer ta base, ta dernière configuration et ton historique par ceux du fichier ?", "Remplacer")) appliquerPerso(data.perso);
+  } else if (Array.isArray(data)) { // ancien format : la base seule
+    if (!await demander(`Remplacer la base actuelle par les ${data.length} pressions du fichier ?`, "Remplacer")) return;
+    const ajouts = data.map((e, i) => e.id ? e : { ...e, id:`u-${Date.now()}-${i}` }), ids = new Set(ajouts.map(e => e.id));
+    appliquerPerso({ ajouts, supprimes:construireBaseInitiale().map(e => e.id).filter(id => !ids.has(id)), historique:lire(K.hist, []) });
+  } else informer("Fichier invalide.");
+}
+
+/* ============================================================
+   SAUVEGARDE DANS LE COMPTE CLAUDE (seulement quand la page est ouverte comme artefact)
+   ============================================================ */
+const DANS_CLAUDE = !!window.claude?.use;
+const K_SALE = "pp_a_sauver"; // vrai tant qu'une modification locale n'est pas dans le compte
+let docCompte = null, minuterieCompte = null;
+function signalerModif() {
+  if (!DANS_CLAUDE) return;
+  ecrire(K_SALE, true, false);
+  clearTimeout(minuterieCompte); minuterieCompte = setTimeout(sauverCompte, 800);
+}
+async function sauverCompte() {
+  if (!docCompte || !lire(K_SALE, false)) return;
+  const json = JSON.stringify(etatPerso());
+  try { await docCompte.set({ json }); if (JSON.stringify(etatPerso()) === json) ecrire(K_SALE, false, false); else signalerModif(); } catch {} // en cas d'échec : nouvel essai à la prochaine modification ou ouverture
+}
+// Les deux côtés ont changé : on garde les ajouts et l'historique des deux, et les suppressions de chacun.
+function fusionner(local, compte) {
+  const parId = new Map([...compte.ajouts, ...local.ajouts].map(e => [e.id, e])), vus = new Set();
+  return { ajouts:[...parId.values()], supprimes:[...new Set([...compte.supprimes, ...local.supprimes])], derniere:local.derniere || compte.derniere,
+    historique:[...local.historique, ...compte.historique].sort((a, b) => b.date.localeCompare(a.date)).filter(x => { const c = JSON.stringify(x.config); return !vus.has(c) && vus.add(c); }).slice(0, 10) };
+}
+async function relierCompte() {
+  if (!DANS_CLAUDE) return;
+  const saisie = JSON.stringify(config()); // si tu remplis le formulaire pendant le chargement, ta saisie est conservée
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const id = db && user && await user.id(); if (!id) return;
+    const doc = db.collection("data/users/" + id).doc("pressions"), snap = await doc.get();
+    if (!snap.exists && snap.metadata?.fromCache) return; // réponse incertaine : ne rien écraser
+    if (snap.exists) {
+      const compte = JSON.parse(snap.data().json), modifie = lire(K_SALE, false);
+      appliquerPerso(modifie ? fusionner(etatPerso(), compte) : compte, JSON.stringify(config()) !== saisie);
+      if (!modifie) { clearTimeout(minuterieCompte); ecrire(K_SALE, false, false); }
+    } else if (JSON.stringify(etatPerso()) !== JSON.stringify({ ajouts:[], supprimes:[], derniere:null, historique:[] })) ecrire(K_SALE, true, false);
+    docCompte = doc; sauverCompte();
+  } catch {}
 }
 
 /* ============================================================
@@ -905,6 +1144,17 @@ const fmtN = x => x == null ? "—" : Number(x).toFixed(2).replace(".", ",");
 const fmt = x => x == null ? "—" : `${fmtN(x)} bar<br><span class="note">${(x*PSI).toFixed(1).replace(".", ",")} psi</span>`;
 const badge = e => { const [t, c] = SOURCES[e.source] || SOURCES.autre; return `<span class="badge ${c}">${t}</span>`; };
 const options = (obj, vide) => (vide ? `<option value="">${vide}</option>` : "") + Object.entries(obj).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+
+/* Messages et confirmations dans la page */
+function demander(texte, oui, sansAnnuler) {
+  const b = document.getElementById("boite");
+  document.getElementById("boiteTexte").textContent = texte;
+  document.getElementById("boiteOui").textContent = oui;
+  document.getElementById("boiteNon").classList.toggle("cache", !!sansAnnuler);
+  b.returnValue = ""; b.showModal();
+  return new Promise(ok => b.addEventListener("close", () => ok(b.returnValue === "oui"), { once:true }));
+}
+const informer = texte => demander(texte, "OK", true);
 
 function remplirLargeurs() {
   const l = LARGEURS[val("fType")] || [];
@@ -970,7 +1220,7 @@ function onglet(nom) {
   document.getElementById("vueBase").classList.toggle("cache", nom !== "base");
   document.getElementById("ongletCalc").classList.toggle("actif", nom === "calc");
   document.getElementById("ongletBase").classList.toggle("actif", nom === "base");
-  if (nom === "base") afficherBase();
+  if (nom === "base") { afficherBase(); ouvrirMax(); }
 }
 
 document.getElementById("fType").innerHTML = options(TYPES);
@@ -1000,6 +1250,16 @@ appliquerConfig(lire(K.derniere, { type:"route", diam:"622", larg:28, terrain:"r
 afficherHistorique();
 viderForm();
 if (lire(K.derniere, null)) rechercher(true);
+relierCompte();
+
+// Artefact : garder la saisie en cours quand une nouvelle version de la page se charge
+const champsEdition = [...document.querySelectorAll("#vueBase input[id^=e], #vueBase select[id^=e]")];
+window.claude?.hot?.snapshot?.(() => ({ config:config(), edition:champsEdition.map(x => [x.id, x.value]), base:!document.getElementById("vueBase").classList.contains("cache") }));
+window.claude?.hot?.ready?.(d => {
+  if (!d?.config) return;
+  appliquerConfig(d.config); d.edition.forEach(([id, v]) => document.getElementById(id) && set(id, v));
+  if (d.base) onglet("base");
+});
 </script>
 </body>
 </html>
